@@ -43,7 +43,7 @@ self.addEventListener("notificationclick", event => {
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const client of list) {
       if ("focus" in client) {
-        if (target.pathname !== "/" && "navigate" in client) client.navigate(target.href);
+        if (target.href !== new URL("/", self.location.origin).href && "navigate" in client) client.navigate(target.href);
         return client.focus();
       }
     }
