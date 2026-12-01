@@ -27,6 +27,11 @@ with headers `Authorization: Bearer <server-side Supabase key>`, `Content-Type: 
 
 The notification page is Admin/Master-only. Templates include booking, appointment reminders, check-in, waiting, completed, follow-up, recall, no-show, daily summary and custom messages. Scheduled notifications support a date/time and app/HTTPS link. Automatic appointment reminders are queued for 60 minutes before a visit; follow-up reminders are queued using each department's follow-up interval. The dispatch endpoint sends them to selected clinic roles.
 
+
+### Enable scheduled server dispatch
+
+In Supabase Dashboard, enable the `pg_cron`, `pg_net`, and Vault extensions. Store these in Vault (do not paste into the app/repository): the Supabase project URL, your server-side secret/service-role key, and the same random value used for `PUSH_CRON_SECRET`. Add `PUSH_CRON_SECRET` under Edge Function Secrets. Then schedule `clinicflow-push` to run every minute with POST body `{"action":"dispatch"}`, headers `Content-Type: application/json`, `apikey: <server-side key>`, `Authorization: Bearer <server-side key>`, and `x-push-cron: <cron secret>`. Supabase Cron/Vault keeps the headers server-side. See [Supabase Cron docs](https://supabase.com/docs/guides/functions/schedule-functions).
+
 ## iOS
 iOS needs a macOS/Xcode build, Firebase `GoogleService-Info.plist`, APNs setup, and Push Notifications capability. This repository does not yet produce an iOS archive.
 
