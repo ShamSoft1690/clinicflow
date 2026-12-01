@@ -1,0 +1,32 @@
+name: ClinicFlow Android debug APK
+on:
+  push:
+    branches: [mobile-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare static web bundle
+        run: npm run prepare:web
+      - name: Install Capacitor packages
+        run: npm install
+      - name: Generate Android wrapper
+        run: npx cap add android
+      - name: Sync web assets
+        run: npx cap sync android
+      - name: Build debug APK
+        run: cd android && ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinicflow-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
