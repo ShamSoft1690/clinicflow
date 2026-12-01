@@ -1,0 +1,9 @@
+{
+  "appId": "com.shamsoft.clinicflow",
+  "appName": "ClinicFlow",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
