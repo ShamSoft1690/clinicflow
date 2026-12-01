@@ -193,6 +193,42 @@ body.pa4 .rxs{box-shadow:none;zoom:1;width:210mm;min-height:297mm}}
 .auth-links-secondary a:hover{border-color:var(--g);background:var(--gl)}
 .auth-panel .auth-theme{right:24px;top:22px}
 @media(max-width:720px){.auth-panel .auth-theme{right:14px;top:14px}.auth-links-secondary a{flex:1;min-width:130px}}
+
+/* ---- Mobile auth layout correction ---- */
+@media(max-width:760px){
+  .au{min-height:100svh;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden}
+  .auth-shell{display:flex!important;flex-direction:column!important;min-height:100svh!important;width:100%!important}
+  .auth-visual{display:none!important}
+  .auth-panel{display:block!important;min-height:0!important;width:100%!important;padding:clamp(18px,5vw,28px) 16px 20px!important}
+  .auth-mobile-brand{display:flex!important;align-items:center;gap:10px;margin:4px 0 22px!important;font-size:17px!important;max-width:100%;overflow:hidden}
+  .auth-mobile-brand svg{width:34px;height:34px;flex:none}
+  .auth-panel .ac{width:100%!important;max-width:520px!important;margin:0 auto!important;padding:0!important}
+  .auth-heading{margin:0 0 18px!important}
+  .auth-heading h1{font-size:clamp(24px,7vw,30px)!important;line-height:1.15!important}
+  .auth-heading p{font-size:13px!important;line-height:1.55!important;margin-top:6px!important}
+  .auth-form.box{width:100%!important;padding:clamp(17px,5vw,23px)!important;border-radius:20px!important}
+  .auth-form .fm{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .auth-form label{font-size:13px!important}
+  .auth-form input,.auth-form select{min-height:48px!important;font-size:16px!important}
+  .auth-form .btn.p{min-height:50px!important;font-size:15px!important}
+  .google-btn{min-height:48px!important;font-size:14px!important}
+  .remember-row{font-size:13px!important;align-items:center!important}
+  .auth-links{gap:10px!important;margin-top:12px!important}
+  .auth-links-primary{gap:16px!important}
+  .auth-links-secondary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  .auth-links-secondary a{width:100%;padding:10px 12px!important;background:var(--gl);border-radius:12px;text-align:center}
+  .auth-trust{font-size:11px!important;line-height:1.5!important;margin:14px 4px 0!important}
+  .auth-theme{position:static!important;margin:0 0 14px auto!important;width:max-content!important;display:flex!important;padding:8px 11px!important;font-size:12px!important}
+  .au .ft2{position:static!important;width:100%!important;margin:18px 0 0!important;padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px))!important;background:transparent!important;border-top:1px solid var(--ln)!important;display:flex!important;justify-content:center!important;text-align:center!important;gap:8px!important}
+}
+@media(max-width:380px){
+  .auth-panel{padding:16px 12px 18px!important}
+  .auth-mobile-brand{margin-bottom:17px!important}
+  .auth-form.box{padding:16px!important}
+  .auth-links-primary{gap:10px!important}
+  .auth-links a{font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.auth-form,.auth-form .btn,.auth-mobile-brand{animation:none!important;transition:none!important}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><meta name="theme-color" content="#0a7b8c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a7b8c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"></head><body><div class="sh" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K='clinicflow-v1:'+((location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'default'),T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
