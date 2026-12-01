@@ -1,26 +1,34 @@
-# ClinicFlow Mobile V1
+# ClinicFlow Mobile V1 + Notifications
 
-This branch adds the PWA shell and Capacitor project configuration while leaving the production `main` branch unchanged.
+This branch keeps production `main` unchanged. Android builds use Capacitor and the app bundle mirrors the web app.
 
-## PWA test
-Deploy this branch to a preview URL (HTTPS required), open it on Android Chrome, then use **Install app** / **Add to Home screen**. On iOS Safari, use **Share → Add to Home Screen**.
+## PWA / browser
+- Open the HTTPS preview in Chrome and use Install app / Add to Home Screen.
+- Safari on iPhone: Share → Add to Home Screen.
+- The service worker caches only the shell, manifest and icons; it never caches patient data or Supabase API responses.
+- Browser notification reminders run only while the page is open. The service worker is ready to display an incoming Web Push event, but browser push subscriptions and VAPID delivery are not configured yet.
 
-The service worker caches only the app shell and icon/manifest files. It does **not** cache Supabase requests, patient records, API responses, or auth tokens. When offline, the shell may launch but live data features require connectivity. This is deliberately conservative for patient privacy.
+## Android APK
+- Bundle id: `com.shamsoft.clinicflow`
+- Debug APK is produced by GitHub Actions on `mobile-v1`.
+- Remote FCM requires Firebase configuration. Create a Firebase project, add an Android app with package `com.shamsoft.clinicflow`, download `google-services.json`, then add it to GitHub repository Secrets as `GOOGLE_SERVICES_JSON` (paste the file contents). The build workflow injects it into `android/app/` without committing the file.
+- Native permission is requested from the notification bell. Android local reminders use the Capacitor Local Notifications plugin; remote pushes use FCM.
 
-## Capacitor native builds
-Requires Node.js/npm and Android Studio for Android; macOS + Xcode for iOS.
+## Supabase push backend
+An additive `push_devices` table is installed in the production Supabase project with RLS: users can manage their own device tokens; clinic Admin/Master can view clinic device registrations.
 
-```sh
-npm install
-npx cap add android
-# On a Mac:
-npx cap add ios
-npm run sync
-npm run open:android
-npm run open:ios
-```
+The `clinicflow-push` Edge Function is deployed. To enable actual remote sending, in Supabase Dashboard → Edge Functions → Secrets add:
+- `FIREBASE_SERVICE_ACCOUNT`: the Firebase service-account JSON for the Firebase project with Firebase Cloud Messaging permissions.
+- `PUSH_CRON_SECRET`: a long random secret used by the scheduled dispatch endpoint.
 
-Capacitor loads the local web assets. Keep `webDir` aligned with the static root; do not include secrets in this repository. Native push notifications, offline data storage, and native photo/document workflows are follow-up features requiring secure implementation and platform testing.
+Configure an Edge Function schedule (every minute) to POST to:
+`https://avntbebxjuvrrwtojxtr.supabase.co/functions/v1/clinicflow-push`
+with headers `Authorization: Bearer <server-side Supabase key>`, `Content-Type: application/json`, and `x-push-cron: <same PUSH_CRON_SECRET>`, body `{"action":"dispatch"}`. Keep the key and cron secret server-side; never place them in the app or repository.
 
-## Safe release flow
-Review this branch and deploy a Cloudflare Pages preview first. Merge to `main` only after role-based, mobile, PWA and auth checks. Production remains on `main`.
+The notification page is Admin/Master-only. Templates include booking, appointment reminders, check-in, waiting, completed, follow-up, recall, no-show, daily summary and custom messages. Scheduled notifications support a date/time and app/HTTPS link. Automatic appointment reminders are queued for 60 minutes before a visit; follow-up reminders are queued using each department's follow-up interval. The dispatch endpoint sends them to selected clinic roles.
+
+## iOS
+iOS needs a macOS/Xcode build, Firebase `GoogleService-Info.plist`, APNs setup, and Push Notifications capability. This repository does not yet produce an iOS archive.
+
+## Privacy and testing
+Notification defaults avoid patient names in lock-screen content. Admins can edit templates if they choose. Test with a dedicated QA clinic and synthetic patients before production release. Do not cache patient data offline.
