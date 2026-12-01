@@ -1,0 +1,37 @@
+name: ClinicFlow HTML syntax check
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  inline-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse inline scripts and check JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.capture=False; self.parts=[]; self.scripts=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script' and not dict(attrs).get('src'):
+                      self.capture=True; self.parts=[]
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.capture:
+                      self.scripts.append(''.join(self.parts)); self.capture=False
+              def handle_data(self, data):
+                  if self.capture: self.parts.append(data)
+          parser=Scripts(); parser.feed(Path('index.html').read_text(encoding='utf-8'))
+          if not parser.scripts: raise SystemExit('No inline script found')
+          for i, script in enumerate(parser.scripts, 1):
+              Path(f'/tmp/clinicflow-inline-{i}.js').write_text(script, encoding='utf-8')
+          print(f'Extracted {len(parser.scripts)} inline script(s)')
+          PY
+          for file in /tmp/clinicflow-inline-*.js; do node --check "$file"; done
