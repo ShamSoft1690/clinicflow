@@ -597,7 +597,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-v],[
 if(b.hasAttribute('data-pw-toggle')){const inp=b.parentElement.querySelector('input');if(inp){inp.type=inp.type==='password'?'text':'password';b.innerHTML=IC(inp.type==='text'?'eye-off':'eye',17);b.setAttribute('aria-label',inp.type==='text'?'Hide password':'Show password')}return}if(d.au){e.preventDefault();AU={s:d.au};D={};return render()}if(d.a=='theme'){thSet(document.documentElement.dataset.theme=='dark'?'light':'dark');render();return}
 if(d.v){V=d.v;if(V!='inbox')sel=null;return render()}
 switch(d.a){
-case'in':a.status='in';nevent('checkin',a);break;case'ns':a.status='ns';nevent('noshow',a);break;case'done':a.status='done';nevent('completed',a);toast(scoped()?'Completed. Add a care note.':'Completed. Add a care note, then send it on WhatsApp.');break;
+case'in':a.status='in';nevent('checkin',a);nevent('waiting',a);break;case'ns':a.status='ns';nevent('noshow',a);break;case'done':a.status='done';nevent('completed',a);toast(scoped()?'Completed. Add a care note.':'Completed. Add a care note, then send it on WhatsApp.');break;
 case'msg':if(scoped())return;sel=id;V='inbox';D.msg='';break;
 case'recall':if(scoped())return;sel=id;V='inbox';D.msg=fill(S.tpl.rec,pt(id));break;
 case'open':sel=id;D.msg='';break;case'back':sel=null;break;
