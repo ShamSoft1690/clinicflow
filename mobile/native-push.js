@@ -13,7 +13,8 @@ if (Capacitor.isNativePlatform()) {
         return true;
       }
       return false;
-    }
+    },
+    async disable() { await PushNotifications.unregister(); }
   };
 
   PushNotifications.addListener("registration", token => {
