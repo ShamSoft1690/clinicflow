@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=f393aa79-482d-4812-ba98-9a5fc676d2b1
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><title>ClinicFlow</title>
+<!-- ClinicFlow: Cloudflare Pages deployment --><title>ClinicFlow</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
@@ -657,4 +655,4 @@ save();render()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(RC||D.rxp||D.prc)){RC=null;D.rxp=null;D.prc=null;render()}if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const t=e.target;if(t&&t.dataset&&t.dataset.bc){e.preventDefault();bcApply(t.dataset.bc,t.value);return}if(!t||t.tagName!='INPUT'||/^(button|submit|checkbox|radio|file)$/.test(t.type)||t.dataset.q!==undefined)return;const c=t.closest('.fm,.ac,.box');if(!c)return;e.preventDefault();const f=[...c.querySelectorAll('input:not([type=file]):not([type=hidden]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x=>x.offsetParent),i=f.indexOf(t);if(i>-1&&i<f.length-1){f[i+1].focus();try{f[i+1].select()}catch(x){}return}const r=t.closest('.ac,.box')||c,b=[...r.querySelectorAll('button[data-a]')].filter(x=>x.offsetParent&&x.dataset.a!='bio');(b.find(x=>/\bp\b/.test(x.className))||b[0])?.click()});
 (async()=>{await cloud();let ch=0;if(!S.users){S.users=[];ch=1}let idle;const bump=()=>{clearTimeout(idle);if(ME)idle=setTimeout(()=>{if(sb)cout();ME=null;try{localStorage.removeItem(SK)}catch(e){}D={};AU={s:'in'};render();toast('You were signed out after 30 minutes of inactivity.')},18e5)};['click','keydown','touchstart'].forEach(v=>document.addEventListener(v,bump,{passive:true}));if(ch)save();try{const s=sb?null:JSON.parse(localStorage.getItem(SK));if(s&&(s.role=='master'||S.users.some(u=>u.id==s.id&&u.status=='approved')))ME=s}catch(e){}S=mig(S);if(sb&&ME&&dirty())save();else lsave();render()})();
 </script></body></html>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="f393aa79-482d-4812-ba98-9a5fc676d2b1" data-app-host="app.netlify.com" data-account-tier="free"></script>
+
