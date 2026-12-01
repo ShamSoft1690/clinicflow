@@ -615,7 +615,7 @@ case'rwa':if(!a||scoped())return;sel=a.pid;V='inbox';D.msg=fill(S.tpl.conf,pt(a.
 case'adddoc':{const dd=D.dd||S.depts[0]?.n;if(!D.dn?.trim()||!dd)return toast('Enter a doctor name and pick a department.');const du=Math.round(+D.ddur)||15;if(du<5||du>180)return toast('Minutes per patient must be between 5 and 180.');S.docs.push({id:'d'+Date.now(),name:D.dn.trim(),dept:dd,room:(D.droom||'').trim(),dur:du,fee:Math.max(0,+D.dfee||0)});D.dn=D.droom=D.ddur=D.dfee='';break}
 case'rmdoc':S.docs=S.docs.filter(x=>x.id!=id);break;
 case'google':case'googleprofileSave':case'signupnext':case'signupback':case'plogin':case'pastecode':case'otpsend':case'otpverify':case'alogin':case'setpw':case'setup':case'login':case'mlogin':case'signup':case'sendotp':case'verify':case'bio':case'bioreg':case'setmp':case'chpw':case'saveprof':A[d.a]();return;
-case'logout':if(sb)cout();ME=null;try{localStorage.removeItem(SK)}catch(err){}D={};AU={s:'in'};break;
+case'logout':if(sb&&ME&&window.__clinicflowPushToken)await sb.from('push_devices').delete().eq('token',window.__clinicflowPushToken).eq('user_id',ME.id);if(window.__clinicflowPush?.disable)window.__clinicflowPush.disable().catch(()=>{});window.__clinicflowPushToken='';_pushRegistered='';if(sb)cout();ME=null;try{localStorage.removeItem(SK)}catch(err){}D={};AU={s:'in'};break;
 case'apr':{if(ME.role!='admin'&&ME.role!='master')return;const u=S.users.find(x=>x.id==id);u.status='approved';if(u.role=='doctor'){if(!S.depts.some(x=>x.n==u.dept))S.depts.push({n:u.dept,i:'',r:90});if(!S.docs.some(x=>x.uid==u.id))S.docs.push({id:'d'+u.id,uid:u.id,name:'Dr. '+fn(u),dept:u.dept})}toast('Approved. They can sign in now.');break}
 case'rxp':D.rxp=id;break;
 case'rxc':D.rxp=null;break;
