@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <!-- ClinicFlow: Cloudflare Pages deployment --><title>ClinicFlow</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a7b8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ClinicFlow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/clinicflow-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/clinicflow-192.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#fff;--sf:#fff;--tn:#f5f8fa;--ink:#13212e;--mut:#66778a;--ln:#e6ebf0;--g:#0a7b8c;--gd:#086778;--gl:#e7f4f6;--bo:#e2f5ea;--bad:#c0392b;--warn:#b45309;--sh:0 1px 2px rgba(19,33,46,.04),0 10px 28px -14px rgba(19,33,46,.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -654,5 +661,10 @@ if(sb&&['apr','rej','mka'].includes(d.a)){const u=S.users.find(x=>x.id==id);if(u
 save();render()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(RC||D.rxp||D.prc)){RC=null;D.rxp=null;D.prc=null;render()}if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const t=e.target;if(t&&t.dataset&&t.dataset.bc){e.preventDefault();bcApply(t.dataset.bc,t.value);return}if(!t||t.tagName!='INPUT'||/^(button|submit|checkbox|radio|file)$/.test(t.type)||t.dataset.q!==undefined)return;const c=t.closest('.fm,.ac,.box');if(!c)return;e.preventDefault();const f=[...c.querySelectorAll('input:not([type=file]):not([type=hidden]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x=>x.offsetParent),i=f.indexOf(t);if(i>-1&&i<f.length-1){f[i+1].focus();try{f[i+1].select()}catch(x){}return}const r=t.closest('.ac,.box')||c,b=[...r.querySelectorAll('button[data-a]')].filter(x=>x.offsetParent&&x.dataset.a!='bio');(b.find(x=>/\bp\b/.test(x.className))||b[0])?.click()});
 (async()=>{await cloud();let ch=0;if(!S.users){S.users=[];ch=1}let idle;const bump=()=>{clearTimeout(idle);if(ME)idle=setTimeout(()=>{if(sb)cout();ME=null;try{localStorage.removeItem(SK)}catch(e){}D={};AU={s:'in'};render();toast('You were signed out after 30 minutes of inactivity.')},18e5)};['click','keydown','touchstart'].forEach(v=>document.addEventListener(v,bump,{passive:true}));if(ch)save();try{const s=sb?null:JSON.parse(localStorage.getItem(SK));if(s&&(s.role=='master'||S.users.some(u=>u.id==s.id&&u.status=='approved')))ME=s}catch(e){}S=mig(S);if(sb&&ME&&dirty())save();else lsave();render()})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 </script></body></html>
 
