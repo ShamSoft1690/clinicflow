@@ -32,10 +32,10 @@ jobs:
           print(f'Extracted {len(scripts)} inline scripts')
           PY
           for f in /tmp/clinicflow-inline-*.js; do node --check "$f"; done
-      - name: Prepare static web bundle
-        run: npm run prepare:web
       - name: Install Capacitor packages
         run: npm install
+      - name: Prepare static web bundle
+        run: npm run prepare:web
       - name: Generate Android wrapper
         run: npx cap add android
       - name: Sync web assets
