@@ -21,3 +21,32 @@ self.addEventListener("fetch", event => {
     }).catch(() => caches.match("/index.html").then(cached => cached || caches.match("/"))));
   }
 });
+
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {
+    try { data = { body: event.data ? event.data.text() : "" }; } catch (_) {}
+  const title = data.title || "ClinicFlow";
+  const options = {
+    body: data.body || "You have a clinic notification.",
+    icon: data.icon || "/icons/clinicflow-192.svg",
+    badge: data.badge || "/icons/clinicflow-192.svg",
+    data: { url: data.url || data.link || "/" },
+    tag: data.tag || "clinicflow-notification"
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data && event.notification.data.url || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const client of list) {
+      if ("focus" in client) {
+        if (target.pathname !== "/" && "navigate" in client) client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target.href);
+  }));
+});
