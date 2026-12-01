@@ -1,0 +1,21 @@
+{
+  "name": "clinicflow-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ClinicFlow Capacitor native wrappers",
+  "scripts": {
+    "android:add": "cap add android",
+    "ios:add": "cap add ios",
+    "sync": "cap sync",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  }
+}
