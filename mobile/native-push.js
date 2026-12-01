@@ -11,7 +11,7 @@ if (Capacitor.isNativePlatform()) {
       let permission = await PushNotifications.checkPermissions();
       if (permission.receive !== "granted") permission = await PushNotifications.requestPermissions();
       if (permission.receive === "granted") {
-        await PushNotifications.createChannel({ id: "clinicflow-notices", name: "ClinicFlow reminders", description: "Appointments and follow-up alerts", importance: 4, sound: "default", vibration: true });
+        if (platform === "android") await PushNotifications.createChannel({ id: "clinicflow-notices", name: "ClinicFlow reminders", description: "Appointments and follow-up alerts", importance: 4, sound: "default", vibration: true });
         await PushNotifications.register();
         return true;
       }
