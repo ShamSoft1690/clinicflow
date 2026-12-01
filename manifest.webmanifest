@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "ClinicFlow - Clinic Management",
+  "short_name": "ClinicFlow",
+  "description": "Clinic appointments, patients and daily clinic workflows.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0a7b8c",
+  "icons": [
+    { "src": "/icons/clinicflow-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/clinicflow-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/clinicflow-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
