@@ -27,7 +27,7 @@ self.addEventListener("fetch", event => {
       fetch(req).then(res => {
         if (res.ok) {
           const copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(cache => cache.put("/index.html", copy)));
+          await caches.open(CACHE).then(cache => cache.put("/index.html", copy));
         }
         return res;
       }).catch(async () => (await caches.match("/index.html")) || (await caches.match("/")))
@@ -39,7 +39,7 @@ self.addEventListener("fetch", event => {
       caches.match(req).then(cached => cached || fetch(req).then(res => {
         if (res.ok) {
           const copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(cache => cache.put(req, copy)));
+          await caches.open(CACHE).then(cache => cache.put(req, copy));
         }
         return res;
       }))
