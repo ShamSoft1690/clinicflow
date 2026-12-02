@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clinicflow-mobile-build-${{ github.ref }}
+  group: clinicflow-mobile-build-\${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build-apk:
@@ -26,7 +26,7 @@ jobs:
           python - <<'PY'
           import re
           html=open('index.html', encoding='utf-8').read()
-          scripts=re.findall(r'<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script>', html, re.I|re.S)
+          scripts=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html, re.I|re.S)
           for i, script in enumerate(scripts):
               open(f'/tmp/clinicflow-inline-{i}.js','w',encoding='utf-8').write(script)
           print(f'Extracted {len(scripts)} inline scripts')
@@ -40,7 +40,7 @@ jobs:
         run: npx cap add android
       - name: Configure Firebase Android SDK and app version
         env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          GOOGLE_SERVICES_JSON: \${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
           test -n "$GOOGLE_SERVICES_JSON" || (echo "GOOGLE_SERVICES_JSON secret is required" && exit 1)
@@ -55,17 +55,17 @@ jobs:
           root=pathlib.Path('android/build.gradle')
           s=root.read_text()
           if 'com.google.gms:google-services' not in s:
-              m=re.search(r'dependencies\\s*\\{', s)
+              m=re.search(r'dependencies\s*\{', s)
               if not m: raise SystemExit('Could not locate root Gradle dependencies block')
               pos=m.end()
-              s=s[:pos]+"\\n        classpath 'com.google.gms:google-services:4.4.2'"+s[pos:]
+              s=s[:pos]+"\n        classpath 'com.google.gms:google-services:4.4.2'"+s[pos:]
               root.write_text(s)
           app=pathlib.Path('android/app/build.gradle')
           a=app.read_text()
           if 'com.google.gms.google-services' not in a:
-              a += "\\n\\napply plugin: 'com.google.gms.google-services'\\n"
-          a=re.sub(r'versionCode\\s+\\d+', 'versionCode 2', a, count=1)
-          a=re.sub(r'versionName\\s+[\\\"\\\'][^\\\"\\\']+[\\\"\\\']', 'versionName "1.0.2"', a, count=1)
+              a += "\n\napply plugin: 'com.google.gms.google-services'\n"
+          a=re.sub(r'versionCode\s+\d+', 'versionCode 2', a, count=1)
+          a=re.sub(r'versionName\s+["\'][^"\']+["\']', 'versionName "1.0.2"', a, count=1)
           app.write_text(a)
           print('Firebase Gradle plugin configured; Android version set to 1.0.2 (versionCode 2).')
           PY
