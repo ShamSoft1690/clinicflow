@@ -26,7 +26,7 @@ jobs:
           python - <<'PY'
           import re
           html=open('index.html', encoding='utf-8').read()
-          scripts=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html, re.I|re.S)
+          scripts=re.findall(r'<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script>', html, re.I|re.S)
           for i, script in enumerate(scripts):
               open(f'/tmp/clinicflow-inline-{i}.js','w',encoding='utf-8').write(script)
           print(f'Extracted {len(scripts)} inline scripts')
@@ -38,22 +38,44 @@ jobs:
         run: npm run prepare:web
       - name: Generate Android wrapper
         run: npx cap add android
-      - name: Add Firebase config (optional)
+      - name: Configure Firebase Android SDK and app version
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-          else
-            echo 'Firebase config secret not set; APK builds but remote push registration will not work.'
-          fi
-      - name: Sync web assets
+          set -euo pipefail
+          test -n "$GOOGLE_SERVICES_JSON" || (echo "GOOGLE_SERVICES_JSON secret is required" && exit 1)
+          mkdir -p android/app
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python - <<'PY'
+          import json, pathlib, re
+          cfg=json.loads(pathlib.Path('android/app/google-services.json').read_text())
+          apps=cfg.get('client', [])
+          if not any(c.get('client_info',{}).get('android_client_info',{}).get('package_name') == 'com.shamsoft.clinicflow' for c in apps):
+              raise SystemExit('google-services.json does not contain Android package com.shamsoft.clinicflow')
+          root=pathlib.Path('android/build.gradle')
+          s=root.read_text()
+          if 'com.google.gms:google-services' not in s:
+              m=re.search(r'dependencies\\s*\\{', s)
+              if not m: raise SystemExit('Could not locate root Gradle dependencies block')
+              pos=m.end()
+              s=s[:pos]+"\\n        classpath 'com.google.gms:google-services:4.4.2'"+s[pos:]
+              root.write_text(s)
+          app=pathlib.Path('android/app/build.gradle')
+          a=app.read_text()
+          if 'com.google.gms.google-services' not in a:
+              a += "\\n\\napply plugin: 'com.google.gms.google-services'\\n"
+          a=re.sub(r'versionCode\\s+\\d+', 'versionCode 2', a, count=1)
+          a=re.sub(r'versionName\\s+[\\\"\\\'][^\\\"\\\']+[\\\"\\\']', 'versionName "1.0.2"', a, count=1)
+          app.write_text(a)
+          print('Firebase Gradle plugin configured; Android version set to 1.0.2 (versionCode 2).')
+          PY
+      - name: Sync web assets and native plugins
         run: npx cap sync android
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: clinicflow-android-debug
+          name: clinicflow-android-v1.0.2-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
