@@ -24,7 +24,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(res => {
+      fetch(req).then(async res => {
         if (res.ok) {
           const copy = res.clone();
           await caches.open(CACHE).then(cache => cache.put("/index.html", copy));
@@ -36,7 +36,7 @@ self.addEventListener("fetch", event => {
   }
   if (SHELL.includes(url.pathname)) {
     event.respondWith(
-      caches.match(req).then(cached => cached || fetch(req).then(res => {
+      caches.match(req).then(cached => cached || fetch(req).then(async res => {
         if (res.ok) {
           const copy = res.clone();
           await caches.open(CACHE).then(cache => cache.put(req, copy));
