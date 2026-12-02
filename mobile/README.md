@@ -37,3 +37,7 @@ iOS needs a macOS/Xcode build, Firebase `GoogleService-Info.plist`, APNs setup, 
 
 ## Privacy and testing
 Notification defaults avoid patient names in lock-screen content. Admins can edit templates if they choose. Test with a dedicated QA clinic and synthetic patients before production release. Do not cache patient data offline.
+
+
+## Cloudflare Pages web build
+The production Pages project builds the `www/` output with `npm install && npm run prepare:web`. This publishes the bundled `native-push.js` bridge alongside the web app so the remote Capacitor shell can access native notification plugins. Firebase FCM still requires the repository `GOOGLE_SERVICES_JSON` build secret and the Supabase `FIREBASE_SERVICE_ACCOUNT` Edge Function secret.
