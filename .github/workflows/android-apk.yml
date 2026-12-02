@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clinicflow-mobile-build-\${{ github.ref }}
+  group: clinicflow-mobile-build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build-apk:
@@ -40,7 +40,7 @@ jobs:
         run: npx cap add android
       - name: Configure Firebase Android SDK and app version
         env:
-          GOOGLE_SERVICES_JSON: \${{ secrets.GOOGLE_SERVICES_JSON }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
           test -n "$GOOGLE_SERVICES_JSON" || (echo "GOOGLE_SERVICES_JSON secret is required" && exit 1)
