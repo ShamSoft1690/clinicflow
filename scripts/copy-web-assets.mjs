@@ -6,6 +6,7 @@ await copyFile("manifest.webmanifest", "www/manifest.webmanifest");
 await copyFile("sw.js", "www/sw.js");
 await copyFile("icons/clinicflow-192.svg", "www/icons/clinicflow-192.svg");
 await copyFile("icons/clinicflow-512.svg", "www/icons/clinicflow-512.svg");
+await build({ entryPoints: ["mobile/supabase-global.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/supabase.js" });
 await build({ entryPoints: ["mobile/native-push.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/native-push.js" });
 await writeFile("www/.nojekyll", "");
 console.log("ClinicFlow web bundle copied to www/");
