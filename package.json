@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "prepare:web": "node scripts/copy-web-assets.mjs",
+    "prepare:web": "node --check sw.js && node scripts/copy-web-assets.mjs",
     "android:add": "cap add android",
     "ios:add": "cap add ios",
     "sync": "npm run prepare:web && cap sync",
