@@ -1,7 +1,7 @@
 {
   "name": "clinicflow-mobile",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "ClinicFlow Capacitor Android and iOS shells",
   "engines": {
     "node": ">=22"
