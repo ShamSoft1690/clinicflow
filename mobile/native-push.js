@@ -5,13 +5,14 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 if (Capacitor.isNativePlatform()) {
   const platform = Capacitor.getPlatform();
   window.__clinicflowPush = {
+    async permissionState() { const p = await PushNotifications.checkPermissions(); return p.receive; },
     async enable() {
       const localPermission = await LocalNotifications.checkPermissions();
       if (localPermission.display !== "granted") await LocalNotifications.requestPermissions();
       let permission = await PushNotifications.checkPermissions();
       if (permission.receive !== "granted") permission = await PushNotifications.requestPermissions();
       if (permission.receive === "granted") {
-        if (platform === "android") await PushNotifications.createChannel({ id: "clinicflow-notices", name: "ClinicFlow reminders", description: "Appointments and follow-up alerts", importance: 4, sound: "default", vibration: true });
+        if (platform === "android") { await PushNotifications.createChannel({ id: "clinicflow-notices", name: "ClinicFlow reminders", description: "Appointments, follow-ups and important clinic updates", importance: 5, sound: "default", vibration: true }); await PushNotifications.createChannel({ id: "clinicflow-critical", name: "Important clinic alerts", description: "Important operational alerts", importance: 5, sound: "default", vibration: true }); }
         await PushNotifications.register();
         return true;
       }
