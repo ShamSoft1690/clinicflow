@@ -132,6 +132,31 @@ jobs:
           manifest.write_text(m)
           print('ClinicFlow adaptive launcher icon and monochrome notification icon configured.')
           PY
+      - name: Configure ClinicFlow invitation app links
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          if 'clinicflow1690.pages.dev' not in s:
+              block='''        <intent-filter android:autoVerify="true">
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="https" android:host="clinicflow1690.pages.dev" android:pathPrefix="/c/" />
+                </intent-filter>
+                <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="clinicflow" android:host="c" />
+                </intent-filter>
+          '''
+              if '</activity>' not in s: raise SystemExit('Main activity not found in AndroidManifest.xml')
+              s=s.replace('</activity>',block+'            </activity>',1)
+              p.write_text(s)
+          print('ClinicFlow HTTPS and custom-scheme invitation intents configured.')
+          PY
       - name: Sync web assets and native plugins
         run: npx cap sync android
       - name: Build debug APK
