@@ -145,8 +145,8 @@ import { Capacitor } from "@capacitor/core";
   });
   async function handleClinicAppLink(raw){
     try{
-      const u=new URL(raw);let id=(u.pathname.match(/^\\/c\\/([a-z0-9-]+)/i)||[])[1];
-      if(!id&&u.protocol==='clinicflow:'&&u.hostname==='c')id=u.pathname.replace(/^\\//,'').split('/')[0];
+      const u=new URL(raw);let id=(u.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1];
+      if(!id&&u.protocol==='clinicflow:'&&u.hostname==='c')id=u.pathname.replace(/^\//,'').split('/')[0];
       if(!id||!sb)return;
       if(ME&&ME.role!=='master'&&ME.id&&CL.clinic&&CL.clinic!==id){toast('This account belongs to its registered clinic.');return}
       const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,join_code').eq('id',id).maybeSingle();
