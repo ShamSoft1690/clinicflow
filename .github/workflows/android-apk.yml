@@ -176,6 +176,33 @@ jobs:
               p.write_text(s)
           print('ClinicFlow HTTPS and custom-scheme invitation intents configured.')
           PY
+      - name: Keep Android status and navigation bars visible
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/java/com/shamsoft/clinicflow/MainActivity.java')
+          s=p.read_text()
+          imp='import androidx.core.view.WindowCompat;'
+          if imp not in s:
+              s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\n'+imp)
+          marker='getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);'
+          if marker not in s:
+              needle='super.onCreate(savedInstanceState);'
+              if needle not in s:
+                  raise SystemExit('MainActivity onCreate hook not found; refusing to alter an unknown activity.')
+              code='''super.onCreate(savedInstanceState);
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+                  getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  getWindow().setStatusBarColor(android.graphics.Color.rgb(245, 248, 251));
+                  getWindow().setNavigationBarColor(android.graphics.Color.WHITE);
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                  );'''
+              s=s.replace(needle,code,1)
+          p.write_text(s)
+          print('Android status bar visibility and safe-area insets configured.')
+          PY
       - name: Sync web assets and native plugins
         run: npx cap sync android
       - name: Build debug APK
