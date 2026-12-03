@@ -42,6 +42,9 @@ if (Capacitor.isNativePlatform()) {
       return true;
     },
     async authenticate() { return await NativeBiometric.authenticate(); },
+    async saveRefreshToken(refreshToken) { return await NativeBiometric.saveRefreshToken({ refreshToken }); },
+    async getRefreshToken() { return await NativeBiometric.getRefreshToken(); },
+    async clearRefreshToken() { return await NativeBiometric.clearRefreshToken(); },
     async disable() { await NativeBiometric.setEnabled({ enabled: false }); return true; }
   } : null;
   window.__clinicflowPush = {
