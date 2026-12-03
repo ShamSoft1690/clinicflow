@@ -69,6 +69,50 @@ jobs:
           app.write_text(a)
           print('Firebase Gradle plugin configured; Android version set to 1.0.2 (versionCode 2).')
           PY
+      - name: Apply ClinicFlow Android notification and launcher branding
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/drawable/ic_stat_clinicflow.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M10,3h4v7h7v4h-7v7h-4v-7h-7v-4h7z"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/drawable/clinicflow_launcher_foreground.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M47,20h14v27h27v14h-27v27h-14v-27h-27v-14h27z"/>
+            <path android:fillColor="#00FFFFFF" android:strokeColor="#99FFFFFF" android:strokeWidth="2" android:pathData="M54,10a44,44 0,1 0,0.1 0z"/>
+          </vector>
+          XML
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          res=Path('android/app/src/main/res')
+          colors=res/'values/colors.xml'
+          colors.parent.mkdir(parents=True,exist_ok=True)
+          if colors.exists():
+              s=colors.read_text()
+              if 'clinicflow_launcher_background' not in s:
+                  s=s.replace('</resources>','  <color name="clinicflow_launcher_background">#0A7B8C</color>\n</resources>')
+          else:
+              s='<resources>\n  <color name="clinicflow_launcher_background">#0A7B8C</color>\n</resources>\n'
+          colors.write_text(s)
+          adaptive='''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/clinicflow_launcher_background"/>
+            <foreground android:drawable="@drawable/clinicflow_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          (res/'mipmap-anydpi-v26/ic_launcher.xml').write_text(adaptive)
+          (res/'mipmap-anydpi-v26/ic_launcher_round.xml').write_text(adaptive)
+          manifest=Path('android/app/src/main/AndroidManifest.xml')
+          m=manifest.read_text()
+          meta='<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_clinicflow" />'
+          if 'com.google.firebase.messaging.default_notification_icon' not in m:
+              m=re.sub(r'(</application>)', '        '+meta+'\n    \\1', m, count=1)
+          manifest.write_text(m)
+          print('ClinicFlow adaptive launcher icon and monochrome notification icon configured.')
+          PY
       - name: Sync web assets and native plugins
         run: npx cap sync android
       - name: Build debug APK
