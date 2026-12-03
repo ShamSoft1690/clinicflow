@@ -6,8 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clinicflow-mobile-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: clinicflow-mobile-build-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   build-apk:
     if: ${{ !contains(github.event.head_commit.message, '[hold-apk]') }}
