@@ -15,7 +15,7 @@ public class ClinicFlowBiometricPlugin extends Plugin {
 
     @PluginMethod
     public void availability(PluginCall call) {
-        int result = new BiometricManager.from(getContext()).canAuthenticate(
+        int result = BiometricManager.from(getContext()).canAuthenticate(
             BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK
         );
         JSObject out = new JSObject();
