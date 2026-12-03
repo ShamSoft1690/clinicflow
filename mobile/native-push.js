@@ -3,6 +3,7 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
 const NativeRingtone = registerPlugin("ClinicFlowRingtone");
+const NativeBiometric = registerPlugin("ClinicFlowBiometric");
 const SOUND_KEY = "clinicflow_sound_uri_v1";
 const CHANNEL_KEY = "clinicflow_sound_channel_v1";
 let selectedSound = "";
@@ -30,6 +31,19 @@ async function prepareSoundChannel() {
 
 if (Capacitor.isNativePlatform()) {
   const platform = Capacitor.getPlatform();
+  window.__clinicflowBiometric = platform === "android" ? {
+    async availability() { return await NativeBiometric.availability(); },
+    async enabled() { return (await NativeBiometric.availability()).enabled === true; },
+    async enable() {
+      const status = await NativeBiometric.availability();
+      if (!status.available) throw new Error(status.reason || "Biometric authentication is unavailable.");
+      await NativeBiometric.authenticate();
+      await NativeBiometric.setEnabled({ enabled: true });
+      return true;
+    },
+    async authenticate() { return await NativeBiometric.authenticate(); },
+    async disable() { await NativeBiometric.setEnabled({ enabled: false }); return true; }
+  } : null;
   window.__clinicflowPush = {
     async permissionState() { const p = await PushNotifications.checkPermissions(); return p.receive; },
     async pickSound() {
