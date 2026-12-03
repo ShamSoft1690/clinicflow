@@ -36,6 +36,19 @@ jobs:
             npx cap add ios
           fi
           npx cap sync ios
+      - name: Register ClinicFlow custom invitation URL scheme
+        run: |
+          python - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p=Path('ios/App/App/Info.plist')
+          data=plistlib.loads(p.read_bytes())
+          urls=data.setdefault('CFBundleURLTypes',[])
+          if not any('clinicflow' in x.get('CFBundleURLSchemes',[]) for x in urls):
+              urls.append({'CFBundleURLName':'com.shamsoft.clinicflow','CFBundleURLSchemes':['clinicflow']})
+          p.write_bytes(plistlib.dumps(data))
+          print('ClinicFlow custom URL scheme registered for iOS simulator.')
+          PY
       - name: Build unsigned iOS Simulator app
         run: |
           xcodebuild \
