@@ -39,6 +39,22 @@ jobs:
         run: npm run prepare:web
       - name: Generate Android wrapper
         run: npx cap add android
+      - name: Install ClinicFlow native ringtone picker
+        run: |
+          set -euo pipefail
+          PKG=android/app/src/main/java/com/shamsoft/clinicflow
+          mkdir -p "$PKG"
+          cp mobile/ClinicFlowRingtonePlugin.java "$PKG/ClinicFlowRingtonePlugin.java"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/java/com/shamsoft/clinicflow/MainActivity.java')
+          s=p.read_text()
+          if 'ClinicFlowRingtonePlugin' not in s:
+              s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\nimport com.shamsoft.clinicflow.ClinicFlowRingtonePlugin;')
+              s=s.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(android.os.Bundle savedInstanceState) {\\n        registerPlugin(ClinicFlowRingtonePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }')
+              p.write_text(s)
+          print('Native ringtone picker registered with Capacitor.')
+          PY
       - name: Configure Firebase Android SDK and app version
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
