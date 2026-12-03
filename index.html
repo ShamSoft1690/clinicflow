@@ -598,22 +598,23 @@ tpl(){return`<div class="hd"><div><h1>Message templates</h1><p>Use {name} {docto
 <div class="box"><div class="fm"><label>Review link<input data-c="link" value="${esc(S.link)}"></label></div></div>
 ${Object.entries(TPL).map(([k,v])=>`<div class="box"><label>${v[0]}<textarea data-t="${k}">${esc(S.tpl[k])}</textarea></label></div>`).join('')}
 <div class="box"><h3>WhatsApp delivery</h3><p class="mut">Messages open in WhatsApp (app or web) with the text ready to send. Automatic sending and receiving without a click needs the WhatsApp Business Cloud API connected to a server. ${sb?'Data is saved online and shared live with every signed-in device.':'Data is saved in this browser only.'}</p><button class="btn d" data-a="reset">Reset app data</button></div>`}};
-const CF_LANG_KEY='clinicflow-language-v1',CF_TRANSLATION_CACHE=new Map();
+const CF_LANG_KEY='clinicflow-language-v1',CF_TRANSLATION_CACHE=new Map();let CF_LANGUAGES=null;
 function cfLanguage(){try{return localStorage.getItem(CF_LANG_KEY)||'en'}catch(e){return'en'}}
 async function cfLoadLanguages(){
- if(!sb||!ME)return;
- try{const {data,error}=await sb.functions.invoke('clinicflow-translate',{body:{action:'languages'}});if(error||!Array.isArray(data?.languages))return;
- const select=$('#cf-language');if(!select)return;const chosen=cfLanguage();select.innerHTML='<option value="en">English (original)</option>'+data.languages.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>').join('');select.value=chosen;
- }catch(e){console.warn('Could not load translation language list:',e)}
+ const select=$('#cf-language');if(!select)return;
+ if(!CF_LANGUAGES){if(!sb||!ME)return;try{const {data,error}=await sb.functions.invoke('clinicflow-translate',{body:{action:'languages'}});if(error||!Array.isArray(data?.languages))return;CF_LANGUAGES=data.languages}catch(e){console.warn('Could not load translation language list:',e);return}}
+ const chosen=cfLanguage();select.innerHTML='<option value="en">English (original)</option>'+CF_LANGUAGES.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>').join('');select.value=chosen;
 }
 async function cfApplyLanguage(){
  const lang=cfLanguage();document.documentElement.lang=lang;document.documentElement.dir=['ar','ur','fa','ps'].includes(lang.split('-')[0])?'rtl':'ltr';
  const select=$('#cf-language');if(select&&select.value!==lang)select.value=lang;
- if(lang==='en'||!sb||!ME)return;
  const nodes=[];
  const add=(el)=>{if(!el||el.closest('.me,.row,.st,.rt,.rcpt,.m,.rxs,.pc,.av,.tag,.bd,[data-no-translate]'))return;for(const n of el.childNodes){if(n.nodeType===3&&n.nodeValue.trim()){if(!n.__cfOriginal)n.__cfOriginal=n.nodeValue;nodes.push(n)}}};
  document.querySelectorAll('nav button,h2,h3,.hd p,button[data-a]:not([data-id]),label').forEach(add);
- const unique=[...new Set(nodes)],pending=unique.filter(n=>n.__cfOriginal&&n.__cfOriginal.trim()&&!CF_TRANSLATION_CACHE.has(lang+'|'+n.__cfOriginal));
+ const unique=[...new Set(nodes)];
+ if(lang==='en'){unique.forEach(n=>{if(n.__cfOriginal)n.nodeValue=n.__cfOriginal});return}
+ if(!sb||!ME)return;
+ const pending=unique.filter(n=>n.__cfOriginal&&n.__cfOriginal.trim()&&!CF_TRANSLATION_CACHE.has(lang+'|'+n.__cfOriginal));
  for(let i=0;i<pending.length;i+=80){
   const batch=pending.slice(i,i+80),texts=batch.map(n=>n.__cfOriginal);
   try{const {data,error}=await sb.functions.invoke('clinicflow-translate',{body:{target:lang,texts}});if(error||!Array.isArray(data?.translations))throw error||new Error('Translation response missing');
