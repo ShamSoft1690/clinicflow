@@ -240,18 +240,21 @@ body.pa4 .rxs{box-shadow:none;zoom:1;width:210mm;min-height:297mm}}
 @media(min-width:821px){nav button{min-height:44px;transition:background .18s,color .18s,padding .18s}nav button.on{box-shadow:inset 3px 0 0 var(--g)}}
 .cf-notif-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(7,22,34,.48);backdrop-filter:blur(7px)}.cf-notif-card{width:min(100%,380px);padding:26px 22px 20px;text-align:center;border:1px solid var(--ln);border-radius:24px;background:var(--sf);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.24);animation:cfNotifIn .24s ease-out}.cf-notif-icon{width:54px;height:54px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--gl);color:var(--g);font-size:26px}.cf-notif-card h2{font-size:19px;margin-bottom:8px}.cf-notif-card p{font-size:13px;color:var(--mut);line-height:1.65;margin:0 0 18px}.cf-notif-card button{width:100%;min-height:46px;margin-top:8px}.cf-notif-card small{display:block;margin-top:14px;color:var(--mut);font-size:11px;line-height:1.5}@keyframes cfNotifIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 
-/* Mobile footer: keep all footer items aligned on one row */
+/* Mobile footer: preserve every item on one row without widening the page */
 @media(max-width:600px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  .sh,main{width:100%;min-width:0;max-width:100%}
   .ft2{
-    display:flex!important;flex-flow:row nowrap!important;
-    align-items:center!important;justify-content:space-between!important;
+    display:flex!important;box-sizing:border-box!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;
+    flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important;
     gap:6px!important;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))!important;
-    font-size:10px!important;white-space:nowrap!important;min-width:0!important;
+    font-size:10px!important;white-space:nowrap!important;
   }
   .ft2>div:first-child{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
-  .ft2 .fl{display:flex!important;flex:1 1 auto!important;flex-flow:row nowrap!important;
-    align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-width:0!important}
-  .ft2 .fl>span{overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;white-space:nowrap!important}
+  .ft2 .fl{display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;
+    flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important}
+  .ft2 .fl>span{flex:1 1 0!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;white-space:nowrap!important}
   .ft2 .fl>a{flex:0 0 auto!important;font-size:10px!important;white-space:nowrap!important}
   .ft2 .lockb{flex:0 0 auto!important}
   .au .ft2{justify-content:space-between!important;text-align:left!important}
