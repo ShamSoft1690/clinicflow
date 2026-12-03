@@ -109,12 +109,8 @@ import { Capacitor } from "@capacitor/core";
   const oldClinicsBox=clinicsBox;
   clinicsBox=function(){
     const base=oldClinicsBox();
-    const rows=(CLIST||[]).map(c=>{
-      const url=clinicURL(c.id);
-      return '<div class="pc" style="align-items:center;gap:14px"><div style="min-width:0;flex:1"><b>'+escCF(c.display_name||c.name)+'</b><div class="mut" style="font-size:12px">Clinic code: <b>'+escCF(c.join_code||'Loading…')+'</b></div><div class="mut" style="font-size:12px;overflow-wrap:anywhere">'+escCF(url)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" data-cf-show-qr="'+escCF(c.id)+'" data-cf-name="'+escCF(c.display_name||c.name)+'" data-cf-url="'+escCF(url)+'">Show QR Code</button><button class="btn" data-cf-copy="'+escCF(url)+'">Copy invitation link</button></div></div><div aria-label="Clinic QR code preview" style="background:#fff;border:1px solid var(--ln);border-radius:12px;padding:7px;flex:0 0 auto"><img loading="lazy" width="104" height="104" alt="QR code for '+escCF(c.display_name||c.name)+'" src="https://quickchart.io/qr?size=180&text='+encodeURIComponent(url)+'"></div></div>';
-    }).join('');
     setTimeout(loadSubscriptionRows,0);
-    return base+'<div class="box"><h2>Mobile invitations</h2><p class="mut">Share the clinic link or QR code. Customers can also enter the clinic code in the ClinicFlow app.</p>'+(rows||'<p class="empty">Create a clinic to generate its invitation link and code.</p>')+'</div><div class="box"><h2>Clinic subscriptions</h2><p class="mut">Every new clinic receives a 14-day full-feature trial. Weekly and monthly plans can be activated after manual payment verification. Free Forever has no expiry.</p><div id="cf-subscriptions"><p class="mut">Loading subscriptions…</p></div></div>';
+    return base+'<div class="box"><h2>Clinic subscriptions</h2><p class="mut">Every new clinic receives a 14-day full-feature trial. Weekly and monthly plans can be activated after manual payment verification. Free Forever has no expiry.</p><div id="cf-subscriptions"><p class="mut">Loading subscriptions…</p></div></div>';
   };
   async function loadSubscriptionRows(){
     if(subLoading||!sb||ME?.role!=='master'||!$id('cf-subscriptions'))return;
