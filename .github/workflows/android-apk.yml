@@ -35,6 +35,15 @@ jobs:
           for f in /tmp/clinicflow-inline-*.js; do node --check "$f"; done
       - name: Validate tenant onboarding script
         run: node --input-type=module --check < mobile/tenant-onboarding.js
+      - name: Validate biometric authenticator configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source=Path('mobile/ClinicFlowBiometricPlugin.java').read_text()
+          assert 'BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK' not in source
+          assert 'private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK;' in source
+          print('Biometric authenticator mask validated.')
+          PY
       - name: Install Capacitor packages
         run: npm install
       - name: Prepare static web bundle
