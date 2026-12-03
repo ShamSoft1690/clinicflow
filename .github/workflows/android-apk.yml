@@ -99,7 +99,7 @@ jobs:
           if 'androidx.biometric:biometric' not in a:
               a=re.sub(r'dependencies\s*\{', lambda m: m.group(0)+"\n    implementation 'androidx.biometric:biometric:1.1.0'", a, count=1)
           if 'androidx.security:security-crypto' not in a:
-              a=re.sub(r'dependencies\\s*\\{', lambda m: m.group(0)+"\\n    implementation 'androidx.security:security-crypto:1.1.0-alpha06'", a, count=1)
+              a=re.sub(r'dependencies\s*\{', lambda m: m.group(0)+"\n    implementation 'androidx.security:security-crypto:1.1.0-alpha06'", a, count=1)
           if 'com.google.gms.google-services' not in a:
               a += "\n\napply plugin: 'com.google.gms.google-services'\n"
           a=re.sub(r'versionCode\s+\d+', 'versionCode 2', a, count=1)
