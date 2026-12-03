@@ -34,9 +34,10 @@
     return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">YOUR CLINIC WORKSPACE</span><h2>'+escCF(selectedName||S.clinic)+'<br><em>Care that flows.</em></h2><p>Sign in with the account registered by your clinic. ClinicFlow will open your assigned clinic automatically.</p><div class="auth-feature"><span>✓</span><div><b>Automatic clinic routing</b><small>No Master login required for clinic staff</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Welcome back</h1><p>'+escCF(selectedName||'Your clinic')+' · Secure staff sign in</p></div><div class="box auth-form"><label>Sign in as<select id="cf-role">'+roles.map(([v,t])=>'<option value="'+v+'" '+(v===selectedRole?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Email<input id="cf-email" type="email" autocomplete="username" value="'+escCF(D.em||'')+'"></label><label>Password<input id="cf-password" type="password" autocomplete="current-password"></label><p><button class="btn p" id="cf-login" style="width:100%">Sign in</button></p><div class="auth-links"><div class="auth-links-primary"><a href="#" id="cf-signup">Create staff account</a><a href="#" id="cf-forgot">Forgot password?</a></div></div><p style="margin:16px 0 0"><button class="btn" id="cf-change-clinic" style="width:100%">Change clinic</button></p><p style="margin:10px 0 0"><button class="btn" id="cf-master-mode" style="width:100%">Master login</button></p></div><div class="auth-trust">Your clinic data is isolated and protected</div></div></section></div>';
   }
   auth=function(){
-    if(isRoot()&&!ME&&AU.s!=='master'){
+    if(isRoot()&&!ME){
+      if(['master','fp','rec','otpm'].includes(AU.s))return originalAuth();
       if(!selectedClinic)return rootJoinScreen();
-      if(AU.s==='up')return originalAuth();
+      if(AU.s==='up'||AU.s==='fp'||AU.s.startsWith('otp')||AU.s==='rec')return originalAuth();
       return selectedRootScreen();
     }
     return originalAuth();
@@ -91,7 +92,7 @@
   };
   document.addEventListener('click',async e=>{
     const req=e.target.closest('[data-cf-request-plan]');
-    if(req){const plan=req.getAttribute('data-cf-request-plan');req.disabled=true;const {data,error}=await sb.rpc('request_clinic_subscription',{p_plan:plan});if(error){req.disabled=false;return toast('Subscription request failed: '+error.message)}if(plan==='free_forever'){blockedSubscription=null;toast('Free Forever plan activated.')}else{blockedSubscription={...(blockedSubscription||{}),status:'pending_payment',plan};toast('Request submitted. Master approval is required after payment verification.')}render();return}
+    if(req){if(ME?.role!=='admin')return toast('Only your clinic administrator can choose a subscription plan.');const plan=req.getAttribute('data-cf-request-plan');req.disabled=true;const {data,error}=await sb.rpc('request_clinic_subscription',{p_plan:plan});if(error){req.disabled=false;return toast('Subscription request failed: '+error.message)}if(plan==='free_forever'){blockedSubscription=null;toast('Free Forever plan activated.')}else{blockedSubscription={...(blockedSubscription||{}),status:'pending_payment',plan};toast('Request submitted. Master approval is required after payment verification.')}render();return}
     const out=e.target.closest('[data-cf-signout]');if(out){if(sb)await sb.auth.signOut();ME=null;blockedSubscription=null;try{localStorage.removeItem(SK)}catch(e){}AU={s:'in'};D={};render();return}
   });
   const oldClinicsBox=clinicsBox;
