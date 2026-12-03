@@ -744,7 +744,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(RC||D.rxp||D.prc)){
 window.addEventListener('offline',()=>{OFFLINE_MODE=true;render()});
 window.addEventListener('online',()=>{if(ME&&sb){OFFLINE_MODE=false;toast('Connection restored. Syncing offline changes…');push().then(()=>render())}else{OFFLINE_MODE=false;render()}});
 </script>
-<script defer src="/mobile/tenant-onboarding.js"></script>
+<script defer src="/tenant-onboarding.js"></script>
 <script defer src="/native-push.js"></script><script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
