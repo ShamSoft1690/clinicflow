@@ -184,7 +184,7 @@ jobs:
           s=p.read_text()
           imp='import androidx.core.view.WindowCompat;'
           if imp not in s:
-              s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\n'+imp)
+              s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\n'+imp)
           marker='getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);'
           if marker not in s:
               needle='super.onCreate(savedInstanceState);'
