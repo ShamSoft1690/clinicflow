@@ -12,17 +12,21 @@ import java.util.concurrent.Executor;
 public class ClinicFlowBiometricPlugin extends Plugin {
     private static final String PREFS = "clinicflow_biometric";
     private static final String ENABLED = "enabled";
+    // BIOMETRIC_WEAK includes strong biometrics and avoids an invalid STRONG|WEAK mask.
+    private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK;
 
     @PluginMethod
     public void availability(PluginCall call) {
-        int result = BiometricManager.from(getContext()).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK
-        );
-        JSObject out = new JSObject();
-        out.put("available", result == BiometricManager.BIOMETRIC_SUCCESS);
-        out.put("reason", reason(result));
-        out.put("enabled", getContext().getSharedPreferences(PREFS, 0).getBoolean(ENABLED, false));
-        call.resolve(out);
+        try {
+            int result = BiometricManager.from(getContext()).canAuthenticate(AUTHENTICATORS);
+            JSObject out = new JSObject();
+            out.put("available", result == BiometricManager.BIOMETRIC_SUCCESS);
+            out.put("reason", result == BiometricManager.BIOMETRIC_SUCCESS ? "" : reason(result));
+            out.put("enabled", getContext().getSharedPreferences(PREFS, 0).getBoolean(ENABLED, false));
+            call.resolve(out);
+        } catch (RuntimeException e) {
+            call.reject("Could not check biometric availability. Use your password to sign in.", e);
+        }
     }
 
     @PluginMethod
@@ -36,33 +40,38 @@ public class ClinicFlowBiometricPlugin extends Plugin {
 
     @PluginMethod
     public void authenticate(PluginCall call) {
-        if (!(getActivity() instanceof FragmentActivity)) {
-            call.reject("Biometric authentication is not supported on this device.");
-            return;
-        }
-        BiometricManager manager = BiometricManager.from(getContext());
-        int can = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK);
-        if (can != BiometricManager.BIOMETRIC_SUCCESS) {
-            call.reject(reason(can));
-            return;
-        }
-        Executor executor = ContextCompat.getMainExecutor(getContext());
-        BiometricPrompt prompt = new BiometricPrompt((FragmentActivity)getActivity(), executor, new BiometricPrompt.AuthenticationCallback() {
-            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
-                JSObject out = new JSObject(); out.put("authenticated", true); call.resolve(out);
+        try {
+            if (!(getActivity() instanceof FragmentActivity)) {
+                call.reject("Biometric authentication is not supported on this device.");
+                return;
             }
-            @Override public void onAuthenticationError(int code, CharSequence message) {
-                call.reject(message == null ? "Biometric authentication cancelled." : message.toString());
+            int can = BiometricManager.from(getContext()).canAuthenticate(AUTHENTICATORS);
+            if (can != BiometricManager.BIOMETRIC_SUCCESS) {
+                call.reject(reason(can));
+                return;
             }
-            @Override public void onAuthenticationFailed() { }
-        });
-        BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Unlock ClinicFlow")
-            .setSubtitle("Verify your identity to continue")
-            .setNegativeButtonText("Cancel")
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK)
-            .build();
-        prompt.authenticate(info);
+            Executor executor = ContextCompat.getMainExecutor(getContext());
+            BiometricPrompt prompt = new BiometricPrompt((FragmentActivity)getActivity(), executor, new BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    JSObject out = new JSObject();
+                    out.put("authenticated", true);
+                    call.resolve(out);
+                }
+                @Override public void onAuthenticationError(int code, CharSequence message) {
+                    call.reject(message == null ? "Biometric authentication cancelled." : message.toString());
+                }
+                @Override public void onAuthenticationFailed() { }
+            });
+            BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Unlock ClinicFlow")
+                .setSubtitle("Verify your identity to continue")
+                .setNegativeButtonText("Cancel")
+                .setAllowedAuthenticators(AUTHENTICATORS)
+                .build();
+            prompt.authenticate(info);
+        } catch (RuntimeException e) {
+            call.reject("Biometric verification could not start. Use your password instead.", e);
+        }
     }
 
     private String reason(int code) {
