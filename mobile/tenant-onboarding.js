@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const $id=id=>document.getElementById(id);
-  let selectedClinic='',selectedName='',selectedRole='doctor',subLoading=false;
+  let selectedClinic='',selectedName='',selectedRole='doctor',subLoading=false,blockedSubscription=null;
   const originalAuth=auth;
   const escCF=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isRoot=()=>location.pathname==='/'||location.pathname==='/index.html';
@@ -44,6 +44,10 @@
   const originalRender=render;
   render=function(){
     originalRender();
+    if(ME&&ME.role!=='master'&&blockedSubscription){
+      const ap=$id('app'); if(ap){ap.className='au';ap.innerHTML='<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">CLINIC SUBSCRIPTION</span><h2>Keep your clinic<br><em>running smoothly.</em></h2><p>Your clinic trial has ended or its subscription needs attention. Your clinic data remains safely stored.</p></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Choose a plan</h1><p>'+escCF(S.clinic||'Your clinic')+'</p></div><div class="box auth-form"><div class="pc"><div><b>Free Forever</b><p class="mut">Full ClinicFlow features · no expiry · Rs. 0</p></div><button class="btn p" data-cf-request-plan="free_forever">Activate Free Forever</button></div><div class="pc"><div><b>Weekly</b><p class="mut">Weekly subscription · '+(blockedSubscription.amount?'Rs. '+escCF(blockedSubscription.amount):'Price set by Master')+'</p></div><button class="btn" data-cf-request-plan="weekly">Request Weekly</button></div><div class="pc"><div><b>Monthly</b><p class="mut">Monthly subscription · '+(blockedSubscription.amount?'Rs. '+escCF(blockedSubscription.amount):'Price set by Master')+'</p></div><button class="btn" data-cf-request-plan="monthly">Request Monthly</button></div><p class="mut">Weekly and Monthly requests remain pending until ShamSoft verifies payment and activates the plan. Contact your clinic administrator if you are not the clinic admin.</p><p><button class="btn" data-cf-signout>Sign out</button></p></div></div></div></section></div>';}
+      return;
+    }
     if(isRoot()&&!ME&&AU.s!=='master'){
       const code=$id('cf-join-code'),resolve=$id('cf-resolve-code');
       if(code)code.addEventListener('keydown',e=>{if(e.key==='Enter')resolveCode(code.value)});
@@ -70,6 +74,25 @@
       }
     }catch(e){}
   }
+  const originalBoot=boot;
+  boot=async function(uid,m){
+    await originalBoot(uid,m);
+    if(ME&&ME.role!=='master'){
+      try{
+        const {data,error}=await sb.from('clinic_subscriptions').select('*').eq('clinic',CL.clinic).maybeSingle();
+        if(error)throw error;
+        const now=Date.now();
+        const active=!!data&&((data.plan==='trial'&&data.status==='trial'&&data.ends_at&&new Date(data.ends_at).getTime()>now)||(data.plan==='free_forever'&&data.status==='active')||(['weekly','monthly'].includes(data.plan)&&data.status==='active'&&(!data.ends_at||new Date(data.ends_at).getTime()>now)));
+        blockedSubscription=active?null:(data||{plan:'trial',status:'expired',amount:null});
+      }catch(e){console.warn('Subscription status could not be checked:',e);blockedSubscription={status:'unavailable',amount:null};}
+      render();
+    }
+  };
+  document.addEventListener('click',async e=>{
+    const req=e.target.closest('[data-cf-request-plan]');
+    if(req){const plan=req.getAttribute('data-cf-request-plan');req.disabled=true;const {data,error}=await sb.rpc('request_clinic_subscription',{p_plan:plan});if(error){req.disabled=false;return toast('Subscription request failed: '+error.message)}if(plan==='free_forever'){blockedSubscription=null;toast('Free Forever plan activated.')}else{blockedSubscription={...(blockedSubscription||{}),status:'pending_payment',plan};toast('Request submitted. Master approval is required after payment verification.')}render();return}
+    const out=e.target.closest('[data-cf-signout]');if(out){if(sb)await sb.auth.signOut();ME=null;blockedSubscription=null;try{localStorage.removeItem(SK)}catch(e){}AU={s:'in'};D={};render();return}
+  });
   const oldClinicsBox=clinicsBox;
   clinicsBox=function(){
     const base=oldClinicsBox();
