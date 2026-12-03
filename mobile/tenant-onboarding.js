@@ -111,7 +111,7 @@ import { Capacitor } from "@capacitor/core";
     const base=oldClinicsBox();
     const rows=(CLIST||[]).map(c=>{
       const url=clinicURL(c.id);
-      return '<div class="pc"><div style="min-width:0;flex:1"><b>'+escCF(c.display_name||c.name)+'</b><div class="mut" style="font-size:12px">Clinic code: <b>'+escCF(c.join_code||'Loading…')+'</b></div><div class="mut" style="font-size:12px;overflow-wrap:anywhere">'+escCF(url)+'</div><button class="btn" data-cf-copy="'+escCF(url)+'">Copy invitation link</button></div><img loading="lazy" width="104" height="104" alt="Clinic invitation QR code" src="https://quickchart.io/qr?size=180&text='+encodeURIComponent(url)+'"></div>';
+      return '<div class="pc" style="align-items:center;gap:14px"><div style="min-width:0;flex:1"><b>'+escCF(c.display_name||c.name)+'</b><div class="mut" style="font-size:12px">Clinic code: <b>'+escCF(c.join_code||'Loading…')+'</b></div><div class="mut" style="font-size:12px;overflow-wrap:anywhere">'+escCF(url)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn p" data-cf-show-qr="'+escCF(c.id)+'" data-cf-name="'+escCF(c.display_name||c.name)+'" data-cf-url="'+escCF(url)+'">Show QR Code</button><button class="btn" data-cf-copy="'+escCF(url)+'">Copy invitation link</button></div></div><div aria-label="Clinic QR code preview" style="background:#fff;border:1px solid var(--ln);border-radius:12px;padding:7px;flex:0 0 auto"><img loading="lazy" width="104" height="104" alt="QR code for '+escCF(c.display_name||c.name)+'" src="https://quickchart.io/qr?size=180&text='+encodeURIComponent(url)+'"></div></div>';
     }).join('');
     setTimeout(loadSubscriptionRows,0);
     return base+'<div class="box"><h2>Mobile invitations</h2><p class="mut">Share the clinic link or QR code. Customers can also enter the clinic code in the ClinicFlow app.</p>'+(rows||'<p class="empty">Create a clinic to generate its invitation link and code.</p>')+'</div><div class="box"><h2>Clinic subscriptions</h2><p class="mut">Every new clinic receives a 14-day full-feature trial. Weekly and monthly plans can be activated after manual payment verification. Free Forever has no expiry.</p><div id="cf-subscriptions"><p class="mut">Loading subscriptions…</p></div></div>';
@@ -148,7 +148,23 @@ import { Capacitor } from "@capacitor/core";
     if(error)return toast('Subscription could not be saved: '+error.message);
     toast('Subscription updated.');await loadSubscriptionRows();
   }
+  let cfQrScriptPromise=null;
+  function loadCfQrLibrary(){
+    if(window.QRCode)return Promise.resolve();
+    if(!cfQrScriptPromise)cfQrScriptPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('QR generator library could not be loaded'));document.head.appendChild(s)});
+    return cfQrScriptPromise;
+  }
+  async function showClinicQr(name,url){
+    let modal=$id('cf-qr-modal');
+    if(!modal){modal=document.createElement('div');modal.id='cf-qr-modal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,24,38,.68);display:flex;align-items:center;justify-content:center;padding:18px';modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="cf-qr-title" style="width:min(100%,390px);background:#fff;color:#13212e;border-radius:20px;padding:22px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.25)"><button type="button" id="cf-qr-close" aria-label="Close" style="float:right;border:0;background:#eef3f5;border-radius:50%;width:34px;height:34px;font-size:20px">×</button><h2 id="cf-qr-title" style="margin:8px 0 4px;font-size:20px">Clinic invitation QR</h2><p id="cf-qr-name" style="margin:0 0 16px;color:#66778a"></p><div id="cf-qr-canvas" style="display:flex;justify-content:center;padding:16px;background:#fff"></div><p style="font-size:12px;color:#66778a;overflow-wrap:anywhere" id="cf-qr-link"></p><button type="button" class="btn p" id="cf-qr-download" style="width:100%;margin-top:8px">Download QR PNG</button><button type="button" class="btn" id="cf-qr-copy" style="width:100%;margin-top:8px">Copy invitation link</button></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.id==='cf-qr-close')modal.remove()})}
+    modal.style.display='flex';$id('cf-qr-name').textContent=name;$id('cf-qr-link').textContent=url;$id('cf-qr-canvas').innerHTML='<span style="color:#66778a">Generating QR code…</span>';
+    try{await loadCfQrLibrary();const host=$id('cf-qr-canvas');host.innerHTML='';new QRCode(host,{text:url,width:256,height:256,colorDark:'#102a35',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+      $id('cf-qr-download').onclick=()=>{const canvas=host.querySelector('canvas');const img=host.querySelector('img');const data=canvas?canvas.toDataURL('image/png'):img?.src;if(!data)return toast('QR image is not ready yet.');const a=document.createElement('a');a.href=data;a.download='ClinicFlow-'+name.replace(/[^a-z0-9_-]+/gi,'-')+'-QR.png';document.body.appendChild(a);a.click();a.remove()};
+      $id('cf-qr-copy').onclick=()=>{navigator.clipboard?.writeText(url).then(()=>toast('Invitation link copied.')).catch(()=>prompt('Copy clinic invitation link',url))};
+    }catch(err){$id('cf-qr-canvas').textContent='QR generator could not load. Check your internet connection and try again.';console.warn(err)}
+  }
   document.addEventListener('click',e=>{
+    const qr=e.target.closest('[data-cf-show-qr]');if(qr){showClinicQr(qr.getAttribute('data-cf-name')||'Clinic',qr.getAttribute('data-cf-url')||clinicURL(qr.getAttribute('data-cf-show-qr')));return}
     const copy=e.target.closest('[data-cf-copy]');if(copy){e.preventDefault();const u=copy.getAttribute('data-cf-copy');navigator.clipboard?.writeText(u).then(()=>toast('Clinic invitation link copied.')).catch(()=>prompt('Copy clinic link',u));return}
     const save=e.target.closest('[data-cf-save-sub]');if(save){saveSubscription(save.getAttribute('data-cf-save-sub'));return}
   });
