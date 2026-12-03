@@ -47,7 +47,7 @@ import { Capacitor } from "@capacitor/core";
     if(isRoot()&&!ME){
       if(['master','fp','rec','otpm'].includes(AU.s))return originalAuth();
       if(!selectedClinic)return rootJoinScreen();
-      if(AU.s==='up'||AU.s==='fp'||AU.s.startsWith('otp')||AU.s==='rec')return originalAuth();
+      if(AU.s==='up'||AU.s==='fp'||AU.s==='pending'||AU.s.startsWith('otp')||AU.s==='rec')return originalAuth();
       return selectedRootScreen();
     }
     return originalAuth();
