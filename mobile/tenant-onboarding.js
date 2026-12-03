@@ -8,10 +8,18 @@ import { Capacitor } from "@capacitor/core";
   const originalAuth=auth;
   const escCF=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isRoot=()=>location.pathname==='/'||location.pathname==='/index.html';
+  function switchStorageTenant(id){
+    const next='clinicflow-v1:'+(id||'default');
+    if(K===next)return;
+    K=next;
+    try{const cached=JSON.parse(localStorage.getItem(K));S=cached&&cached.docs?mig(cached):seed()}catch(e){S=seed()}
+    S=mig(S);
+  }
   function setClinicBrand(row){
     if(!row)return;
     selectedClinic=row.clinic_id||row.id||'';
     selectedName=row.clinic_name||row.display_name||row.name||selectedClinic;
+    switchStorageTenant(selectedClinic);
     CL.clinic=selectedClinic; CLA=selectedClinic;
     CLIST=[{...row,id:selectedClinic,name:selectedName,display_name:selectedName}];
     S.clinic=selectedName;
@@ -79,6 +87,7 @@ import { Capacitor } from "@capacitor/core";
   }
   const originalBoot=boot;
   boot=async function(uid,m){
+    try{const {data:profile}=await sb.from('profiles').select('clinic,role').eq('id',uid).maybeSingle();if(profile)switchStorageTenant(profile.role==='master'?'master':profile.clinic)}catch(e){}
     await originalBoot(uid,m);
     if(ME&&ME.role!=='master'){
       selectedClinic=CL.clinic; selectedName=S.clinic;
