@@ -13,8 +13,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clinicflow-ios-simulator-${{ github.ref }}
-  cancel-in-progress: true
+  group: clinicflow-mobile-build-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   build-ios-simulator:
     runs-on: macos-15
