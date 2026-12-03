@@ -40,7 +40,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
     private void pickResult(PluginCall call, ActivityResult result) {
         if (call == null) return;
         if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null) {
-            call.resolve(new JSObject().put("cancelled", true));
+            JSObject out = new JSObject();\n            out.put("cancelled", true);\n            call.resolve(out);
             return;
         }
         Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
@@ -64,7 +64,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
     @PluginMethod
     public void createChannel(PluginCall call) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            call.resolve(new JSObject().put("created", true));
+            JSObject out = new JSObject();\n            out.put("created", true);\n            call.resolve(out);
             return;
         }
         String id = call.getString("channelId", "clinicflow-notices");
@@ -84,7 +84,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
             channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), null);
         }
         manager.createNotificationChannel(channel);
-        call.resolve(new JSObject().put("created", true).put("channelId", id));
+        JSObject out = new JSObject();\n        out.put("created", true);\n        out.put("channelId", id);\n        call.resolve(out);
     }
 
     private Uri getSavedUri() {
