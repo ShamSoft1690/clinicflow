@@ -1,0 +1,121 @@
+/* ClinicFlow tenant onboarding + subscription controls */
+(function(){
+  'use strict';
+  const $id=id=>document.getElementById(id);
+  let selectedClinic='',selectedName='',selectedRole='doctor',subLoading=false;
+  const originalAuth=auth;
+  const escCF=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isRoot=()=>location.pathname==='/'||location.pathname==='/index.html';
+  function setClinicBrand(row){
+    if(!row)return;
+    selectedClinic=row.clinic_id||row.id||'';
+    selectedName=row.clinic_name||row.display_name||row.name||selectedClinic;
+    CL.clinic=selectedClinic; CLA=selectedClinic;
+    CLIST=[{...row,id:selectedClinic,name:selectedName,display_name:selectedName}];
+    S.clinic=selectedName;
+    S.cfg={...S.cfg,brand:row.brand||'ClinicFlow',logo:row.logo_url||'',color:row.brand_color||'#0D9488'};
+    try{localStorage.setItem('cf_join_clinic',selectedClinic)}catch(e){}
+    icon();
+  }
+  async function resolveCode(code){
+    if(!sb)return toast('Clinic server is not connected. Please retry.');
+    if(!String(code||'').trim())return toast('Enter your clinic code.');
+    const {data,error}=await sb.rpc('resolve_clinic_code',{p_code:String(code).trim()});
+    const row=Array.isArray(data)?data[0]:data;
+    if(error||!row)return toast('Clinic code not found. Check the code with your clinic.');
+    setClinicBrand(row); AU={s:'in'}; D={}; render();
+    toast(selectedName+' selected. You can now sign in or create your account.');
+  }
+  function rootJoinScreen(){
+    return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">ONE PLATFORM · YOUR CLINIC</span><h2>Welcome to<br><em>ClinicFlow.</em></h2><p>Join your own clinic securely. Your clinic name, staff access and workspace load automatically.</p><div class="auth-feature"><span>✓</span><div><b>Clinic-specific access</b><small>Your account stays linked to your clinic</small></div></div><div class="auth-feature"><span>✓</span><div><b>Secure onboarding</b><small>Use an invitation link, QR code or clinic code</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Join your clinic</h1><p>Open the clinic invitation link or enter the code shared by your clinic.</p></div><div class="box auth-form"><label>Clinic code<input id="cf-join-code" autocomplete="off" autocapitalize="characters" placeholder="Enter clinic code"></label><p><button class="btn p" id="cf-resolve-code" style="width:100%">Find my clinic</button></p><div class="auth-divider"><span>or</span></div><p class="mut" style="text-align:center;font-size:13px">Have a clinic invitation link? Open it directly to continue.</p><button class="btn" id="cf-master-mode" style="width:100%">Master login</button></div><div class="auth-trust">Secure, private access to your clinic workspace</div></div></section></div>';
+  }
+  function selectedRootScreen(){
+    const roles=[['doctor','Doctor'],['pharmacy','Pharmacy staff'],['reception','Reception staff'],['admin','Clinic administrator']];
+    return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">YOUR CLINIC WORKSPACE</span><h2>'+escCF(selectedName||S.clinic)+'<br><em>Care that flows.</em></h2><p>Sign in with the account registered by your clinic. ClinicFlow will open your assigned clinic automatically.</p><div class="auth-feature"><span>✓</span><div><b>Automatic clinic routing</b><small>No Master login required for clinic staff</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Welcome back</h1><p>'+escCF(selectedName||'Your clinic')+' · Secure staff sign in</p></div><div class="box auth-form"><label>Sign in as<select id="cf-role">'+roles.map(([v,t])=>'<option value="'+v+'" '+(v===selectedRole?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Email<input id="cf-email" type="email" autocomplete="username" value="'+escCF(D.em||'')+'"></label><label>Password<input id="cf-password" type="password" autocomplete="current-password"></label><p><button class="btn p" id="cf-login" style="width:100%">Sign in</button></p><div class="auth-links"><div class="auth-links-primary"><a href="#" id="cf-signup">Create staff account</a><a href="#" id="cf-forgot">Forgot password?</a></div></div><p style="margin:16px 0 0"><button class="btn" id="cf-change-clinic" style="width:100%">Change clinic</button></p><p style="margin:10px 0 0"><button class="btn" id="cf-master-mode" style="width:100%">Master login</button></p></div><div class="auth-trust">Your clinic data is isolated and protected</div></div></section></div>';
+  }
+  auth=function(){
+    if(isRoot()&&!ME&&AU.s!=='master'){
+      if(!selectedClinic)return rootJoinScreen();
+      if(AU.s==='up')return originalAuth();
+      return selectedRootScreen();
+    }
+    return originalAuth();
+  };
+  const originalRender=render;
+  render=function(){
+    originalRender();
+    if(isRoot()&&!ME&&AU.s!=='master'){
+      const code=$id('cf-join-code'),resolve=$id('cf-resolve-code');
+      if(code)code.addEventListener('keydown',e=>{if(e.key==='Enter')resolveCode(code.value)});
+      if(resolve)resolve.addEventListener('click',()=>resolveCode(code?.value));
+      const role=$id('cf-role');if(role)role.addEventListener('change',()=>selectedRole=role.value);
+      const login=$id('cf-login');if(login)login.addEventListener('click',async()=>{
+        D.em=$id('cf-email')?.value?.trim()||'';D.pw=$id('cf-password')?.value||'';
+        selectedRole=$id('cf-role')?.value||'doctor';
+        if(!D.em||!D.pw)return toast('Enter your email and password.');
+        await cin(selectedRole==='admin'?'admin':selectedRole==='pharmacy'?'pharmacy':'staff');
+      });
+      const signup=$id('cf-signup');if(signup)signup.addEventListener('click',e=>{e.preventDefault();AU={s:'up',st:1};D={rl:'doctor'};render()});
+      const forgot=$id('cf-forgot');if(forgot)forgot.addEventListener('click',e=>{e.preventDefault();AU={s:'fp',st:1};D={};render()});
+      const change=$id('cf-change-clinic');if(change)change.addEventListener('click',()=>{selectedClinic='';selectedName='';try{localStorage.removeItem('cf_join_clinic')}catch(e){}AU={s:'in'};D={};render()});
+      const master=$id('cf-master-mode');if(master)master.addEventListener('click',()=>{AU={s:'master'};D={};render()});
+    }
+  };
+  if(isRoot()){
+    try{
+      const remembered=localStorage.getItem('cf_join_clinic');
+      if(remembered&&!selectedClinic&&sb){
+        sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color').eq('id',remembered).maybeSingle()
+          .then(({data})=>{if(data&&!ME){setClinicBrand({clinic_id:data.id,clinic_name:data.display_name||data.name,...data});render()}});
+      }
+    }catch(e){}
+  }
+  const oldClinicsBox=clinicsBox;
+  clinicsBox=function(){
+    const base=oldClinicsBox();
+    const rows=(CLIST||[]).map(c=>{
+      const url=clinicURL(c.id);
+      return '<div class="pc"><div style="min-width:0;flex:1"><b>'+escCF(c.display_name||c.name)+'</b><div class="mut" style="font-size:12px">Clinic code: <b>'+escCF(c.join_code||'Loading…')+'</b></div><div class="mut" style="font-size:12px;overflow-wrap:anywhere">'+escCF(url)+'</div><button class="btn" data-cf-copy="'+escCF(url)+'">Copy invitation link</button></div><img loading="lazy" width="104" height="104" alt="Clinic invitation QR code" src="https://quickchart.io/qr?size=180&text='+encodeURIComponent(url)+'"></div>';
+    }).join('');
+    setTimeout(loadSubscriptionRows,0);
+    return base+'<div class="box"><h2>Mobile invitations</h2><p class="mut">Share the clinic link or QR code. Customers can also enter the clinic code in the ClinicFlow app.</p>'+(rows||'<p class="empty">Create a clinic to generate its invitation link and code.</p>')+'</div><div class="box"><h2>Clinic subscriptions</h2><p class="mut">Every new clinic receives a 14-day full-feature trial. Weekly and monthly plans can be activated after manual payment verification. Free Forever has no expiry.</p><div id="cf-subscriptions"><p class="mut">Loading subscriptions…</p></div></div>';
+  };
+  async function loadSubscriptionRows(){
+    if(subLoading||!sb||ME?.role!=='master'||!$id('cf-subscriptions'))return;
+    subLoading=true;
+    try{
+      const {data,error}=await sb.from('clinic_subscriptions').select('*').order('created_at');
+      if(error)throw error;
+      const byClinic=new Map((data||[]).map(x=>[x.clinic,x]));
+      const host=$id('cf-subscriptions');if(!host)return;
+      host.innerHTML=(CLIST||[]).map(c=>{
+        const x=byClinic.get(c.id)||{plan:'trial',status:'trial',ends_at:null,amount:''};
+        const end=x.ends_at?new Date(x.ends_at).toLocaleString():'No expiry';
+        return '<div class="pc" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+escCF(c.display_name||c.name)+'</b><span class="bd '+(x.status==='active'?'ok':x.status==='suspended'?'no':'wn')+'">'+escCF(x.status)+'</span></div><div class="fm" style="margin-top:10px"><label>Plan<select data-cf-plan="'+escCF(c.id)+'"><option value="trial" '+(x.plan==='trial'?'selected':'')+'>14-day trial</option><option value="weekly" '+(x.plan==='weekly'?'selected':'')+'>Weekly</option><option value="monthly" '+(x.plan==='monthly'?'selected':'')+'>Monthly</option><option value="free_forever" '+(x.plan==='free_forever'?'selected':'')+'>Free Forever</option></select></label><label>Amount (PKR)<input type="number" min="0" step="1" data-cf-amount="'+escCF(c.id)+'" value="'+(x.amount??'')+'" placeholder="Set price later"></label><label>Status<select data-cf-status="'+escCF(c.id)+'"><option value="trial" '+(x.status==='trial'?'selected':'')+'>Trial</option><option value="pending_payment" '+(x.status==='pending_payment'?'selected':'')+'>Payment pending</option><option value="active" '+(x.status==='active'?'selected':'')+'>Active</option><option value="expired" '+(x.status==='expired'?'selected':'')+'>Expired</option><option value="suspended" '+(x.status==='suspended'?'selected':'')+'>Suspended</option></select></label></div><div class="mut" style="font-size:12px;margin:8px 0">Ends: '+escCF(end)+' · '+(x.plan==='free_forever'?'Permanent free access':'Plan controlled by Master')+'</div><button class="btn p" data-cf-save-sub="'+escCF(c.id)+'">Save subscription</button></div>';
+      }).join('')||'<p class="empty">No clinics found.</p>';
+    }catch(e){const host=$id('cf-subscriptions');if(host)host.innerHTML='<p class="mut">Subscription records could not be loaded: '+escCF(e.message)+'</p>'}
+    finally{subLoading=false}
+  }
+  async function saveSubscription(id){
+    if(ME?.role!=='master')return toast('Master access required.');
+    const plan=document.querySelector('[data-cf-plan="'+CSS.escape(id)+'"]')?.value||'trial';
+    const status=document.querySelector('[data-cf-status="'+CSS.escape(id)+'"]')?.value||'trial';
+    const raw=document.querySelector('[data-cf-amount="'+CSS.escape(id)+'"]')?.value;
+    const amount=raw===''?null:Number(raw);
+    if(amount!==null&&(!Number.isFinite(amount)||amount<0))return toast('Enter a valid subscription amount.');
+    let ends_at=null,starts_at=new Date().toISOString();
+    if(plan==='trial')ends_at=new Date(Date.now()+14*86400000).toISOString();
+    if(plan==='weekly')ends_at=new Date(Date.now()+7*86400000).toISOString();
+    if(plan==='monthly'){const d=new Date();d.setMonth(d.getMonth()+1);ends_at=d.toISOString()}
+    const finalStatus=plan==='free_forever'?'active':plan==='trial'?'trial':status;
+    const {error}=await sb.from('clinic_subscriptions').upsert({clinic:id,plan,status:finalStatus,starts_at,ends_at,amount:plan==='free_forever'?0:amount,currency:'PKR',updated_at:new Date().toISOString()},{onConflict:'clinic'});
+    if(error)return toast('Subscription could not be saved: '+error.message);
+    toast('Subscription updated.');await loadSubscriptionRows();
+  }
+  document.addEventListener('click',e=>{
+    const copy=e.target.closest('[data-cf-copy]');if(copy){e.preventDefault();const u=copy.getAttribute('data-cf-copy');navigator.clipboard?.writeText(u).then(()=>toast('Clinic invitation link copied.')).catch(()=>prompt('Copy clinic link',u));return}
+    const save=e.target.closest('[data-cf-save-sub]');if(save){saveSubscription(save.getAttribute('data-cf-save-sub'));return}
+  });
+  if(ROUTE){selectedClinic=ROUTE[1];try{localStorage.setItem('cf_join_clinic',selectedClinic)}catch(e){}}
+  if(CL.clinic==='dr-s-clinic')CL.clinic='';
+})();
