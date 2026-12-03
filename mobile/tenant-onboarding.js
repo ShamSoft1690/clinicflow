@@ -78,6 +78,7 @@
   boot=async function(uid,m){
     await originalBoot(uid,m);
     if(ME&&ME.role!=='master'){
+      selectedClinic=CL.clinic; selectedName=S.clinic;
       try{
         const {data,error}=await sb.from('clinic_subscriptions').select('*').eq('clinic',CL.clinic).maybeSingle();
         if(error)throw error;
