@@ -150,17 +150,69 @@ import { Capacitor } from "@capacitor/core";
     if(!cfQrScriptPromise)cfQrScriptPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('QR generator library could not be loaded'));document.head.appendChild(s)});
     return cfQrScriptPromise;
   }
-  async function showClinicQr(name,url){
+  function cfLoadImage(src){
+    return new Promise(resolve=>{if(!src)return resolve(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src});
+  }
+  async function showClinicQr(clinicId,name,url){
     let modal=$id('cf-qr-modal');
-    if(!modal){modal=document.createElement('div');modal.id='cf-qr-modal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,24,38,.68);display:flex;align-items:center;justify-content:center;padding:18px';modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="cf-qr-title" style="width:min(100%,390px);background:#fff;color:#13212e;border-radius:20px;padding:22px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.25)"><button type="button" id="cf-qr-close" aria-label="Close" style="float:right;border:0;background:#eef3f5;border-radius:50%;width:34px;height:34px;font-size:20px">×</button><h2 id="cf-qr-title" style="margin:8px 0 4px;font-size:20px">Clinic invitation QR</h2><p id="cf-qr-name" style="margin:0 0 16px;color:#66778a"></p><div id="cf-qr-canvas" style="display:flex;justify-content:center;padding:16px;background:#fff"></div><p style="font-size:12px;color:#66778a;overflow-wrap:anywhere" id="cf-qr-link"></p><button type="button" class="btn p" id="cf-qr-download" style="width:100%;margin-top:8px">Download QR PNG</button><button type="button" class="btn" id="cf-qr-copy" style="width:100%;margin-top:8px">Copy invitation link</button></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.id==='cf-qr-close')modal.remove()})}
-    modal.style.display='flex';$id('cf-qr-name').textContent=name;$id('cf-qr-link').textContent=url;$id('cf-qr-canvas').innerHTML='<span style="color:#66778a">Generating QR code…</span>';
-    try{await loadCfQrLibrary();const host=$id('cf-qr-canvas');host.innerHTML='';new QRCode(host,{text:url,width:256,height:256,colorDark:'#102a35',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
-      $id('cf-qr-download').onclick=()=>{const canvas=host.querySelector('canvas');const img=host.querySelector('img');const data=canvas?canvas.toDataURL('image/png'):img?.src;if(!data)return toast('QR image is not ready yet.');const a=document.createElement('a');a.href=data;a.download='ClinicFlow-'+name.replace(/[^a-z0-9_-]+/gi,'-')+'-QR.png';document.body.appendChild(a);a.click();a.remove()};
+    if(!modal){
+      modal=document.createElement('div');modal.id='cf-qr-modal';
+      modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,24,38,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+      modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="cf-qr-title" style="width:min(100%,520px);max-height:94vh;overflow:auto;background:#f5f8fa;color:#102a35;border-radius:18px;padding:16px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.3)"><button type="button" id="cf-qr-close" aria-label="Close" style="float:right;border:0;background:#e7eef1;border-radius:50%;width:34px;height:34px;font-size:20px">×</button><h2 id="cf-qr-title" style="margin:8px 0 4px;font-size:20px">Clinic invitation poster</h2><p id="cf-qr-status" style="margin:0 0 12px;color:#607481;font-size:13px">A4 print-ready branded QR poster</p><img id="cf-qr-preview" alt="A4 ClinicFlow invitation poster preview" style="display:block;width:min(100%,330px);height:auto;margin:0 auto 12px;background:#fff;border-radius:5px;box-shadow:0 5px 22px rgba(16,42,53,.15)"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn p" id="cf-qr-download" style="flex:1;min-width:140px">Download A4 PNG</button><button type="button" class="btn" id="cf-qr-copy" style="flex:1;min-width:140px">Copy invitation link</button></div><p id="cf-qr-link" style="font-size:11px;color:#607481;overflow-wrap:anywhere;margin:10px 0 0"></p></section>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click',e=>{if(e.target===modal||e.target.id==='cf-qr-close')modal.remove()});
+    }
+    modal.style.display='flex';$id('cf-qr-status').textContent='Preparing branded A4 poster…';$id('cf-qr-link').textContent=url;$id('cf-qr-preview').removeAttribute('src');
+    try{
+      let clinic={name:name||'Clinic',display_name:name||'Clinic',brand:'ClinicFlow',logo_url:'',brand_color:'#087f8c'};
+      if(sb&&clinicId){const q=await sb.from('clinics').select('name,display_name,brand,logo_url,brand_color').eq('id',clinicId).maybeSingle();if(q.data)clinic={...clinic,...q.data};}
+      await loadCfQrLibrary();
+      const qrHost=document.createElement('div');qrHost.style.cssText='position:fixed;left:-10000px;top:0;width:1200px;height:1200px';document.body.appendChild(qrHost);
+      new QRCode(qrHost,{text:url,width:1200,height:1200,colorDark:'#102a35',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+      await new Promise(resolve=>setTimeout(resolve,80));
+      const qrCanvas=qrHost.querySelector('canvas');const qrImg=qrHost.querySelector('img');
+      let qrSource=qrCanvas;
+      if(!qrSource&&qrImg){qrSource=await cfLoadImage(qrImg.src);}
+      if(!qrSource)throw new Error('QR image could not be generated');
+      const W=2480,H=3508,poster=document.createElement('canvas');poster.width=W;poster.height=H;
+      const ctx=poster.getContext('2d');
+      ctx.fillStyle='#f4f8f9';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#0c2633';ctx.fillRect(0,0,W,330);
+      ctx.fillStyle='#d7ad62';ctx.fillRect(0,320,W,10);
+      const clinicName=clinic.name||name||'Clinic';
+      const appName=clinic.brand||'ClinicFlow';
+      const accent=(clinic.brand_color&&/^#[0-9a-f]{3,8}$/i.test(clinic.brand_color))?clinic.brand_color:'#087f8c';
+      ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.font='700 104px Arial';ctx.fillText(clinicName,W/2,155,W-240);
+      ctx.fillStyle='#d7ad62';ctx.font='500 54px Arial';ctx.fillText(appName,W/2,245,W-260);
+      ctx.fillStyle='#ffffff';ctx.font='500 34px Arial';ctx.fillText('CLINIC INVITATION',W/2,295);
+      ctx.fillStyle='#ffffff';ctx.fillRect(250,465,1980,2200);
+      ctx.strokeStyle='#dce7e9';ctx.lineWidth=5;ctx.strokeRect(250,465,1980,2200);
+      const qrSize=1480,qrX=(W-qrSize)/2,qrY=720;
+      ctx.fillStyle='#ffffff';ctx.fillRect(qrX-35,qrY-35,qrSize+70,qrSize+70);
+      ctx.drawImage(qrSource,qrX,qrY,qrSize,qrSize);
+      const logo=await cfLoadImage(clinic.logo_url);
+      const center=W/2,cy=qrY+qrSize/2,box=260;
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(center-box/2-24,cy-box/2-24,box+48,box+48,42);ctx.fill();
+      ctx.strokeStyle='#e0e9eb';ctx.lineWidth=8;ctx.stroke();
+      if(logo){const scale=Math.min(box/logo.width,box/logo.height);const iw=logo.width*scale,ih=logo.height*scale;ctx.save();ctx.beginPath();ctx.roundRect(center-iw/2,cy-ih/2,iw,ih,24);ctx.clip();ctx.drawImage(logo,center-iw/2,cy-ih/2,iw,ih);ctx.restore();}
+      else{ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(center-box/2,cy-box/2,box,box,42);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(center,cy-70);ctx.lineTo(center,cy+70);ctx.moveTo(center-70,cy);ctx.lineTo(center+70,cy);ctx.stroke();}
+      ctx.fillStyle='#0c2633';ctx.textAlign='center';ctx.font='700 88px Arial';ctx.fillText('SCAN TO JOIN THIS HOSPITAL',W/2,2440,W-300);
+      ctx.fillStyle='#607481';ctx.font='500 42px Arial';ctx.fillText('Open your camera and scan the QR code to get started',W/2,2530,W-300);
+      ctx.fillStyle=accent;ctx.fillRect(0,2860,W,648);
+      ctx.fillStyle='#ffffff';ctx.font='700 86px Arial';ctx.fillText('ShamSoft',W/2,3015);
+      ctx.font='500 48px Arial';ctx.fillText('WhatsApp: +92 309 6043029',W/2,3110);
+      ctx.font='700 64px Arial';ctx.fillText('ClinicFlow',W/2,3240);
+      ctx.fillStyle='#d7ad62';ctx.fillRect(730,3300,1020,7);
+      ctx.fillStyle='#e4edef';ctx.font='400 32px Arial';ctx.fillText('ClinicFlow by ShamSoft',W/2,3380);
+      qrHost.remove();
+      const png=poster.toDataURL('image/png');$id('cf-qr-preview').src=png;
+      $id('cf-qr-status').textContent='A4 portrait • 2480 × 3508 px • Print-ready PNG';
+      $id('cf-qr-download').onclick=()=>{const a=document.createElement('a');a.href=png;a.download='ClinicFlow-'+clinicName.replace(/[^a-z0-9_-]+/gi,'-')+'-A4-QR.png';document.body.appendChild(a);a.click();a.remove()};
       $id('cf-qr-copy').onclick=()=>{navigator.clipboard?.writeText(url).then(()=>toast('Invitation link copied.')).catch(()=>prompt('Copy clinic invitation link',url))};
-    }catch(err){$id('cf-qr-canvas').textContent='QR generator could not load. Check your internet connection and try again.';console.warn(err)}
+    }catch(err){$id('cf-qr-status').textContent='Poster could not be generated. Please check your connection and try again.';console.warn('Clinic QR poster error:',err)}
   }
   document.addEventListener('click',e=>{
-    const qr=e.target.closest('[data-cf-show-qr]');if(qr){showClinicQr(qr.getAttribute('data-cf-name')||'Clinic',qr.getAttribute('data-cf-url')||clinicURL(qr.getAttribute('data-cf-show-qr')));return}
+    const qr=e.target.closest('[data-cf-show-qr]');if(qr){showClinicQr(qr.getAttribute('data-cf-show-qr'),qr.getAttribute('data-cf-name')||'Clinic',qr.getAttribute('data-cf-url')||clinicURL(qr.getAttribute('data-cf-show-qr')));return}
     const copy=e.target.closest('[data-cf-copy]');if(copy){e.preventDefault();const u=copy.getAttribute('data-cf-copy');navigator.clipboard?.writeText(u).then(()=>toast('Clinic invitation link copied.')).catch(()=>prompt('Copy clinic link',u));return}
     const save=e.target.closest('[data-cf-save-sub]');if(save){saveSubscription(save.getAttribute('data-cf-save-sub'));return}
   });
