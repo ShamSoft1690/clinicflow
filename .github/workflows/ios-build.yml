@@ -25,7 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Validate tenant onboarding script
-        run: node --check mobile/tenant-onboarding.js
+        run: node --input-type=module --check < mobile/tenant-onboarding.js
       - name: Install dependencies
         run: npm install
       - name: Prepare web bundle
