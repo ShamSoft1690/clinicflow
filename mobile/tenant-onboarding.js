@@ -1,3 +1,5 @@
+import { App } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 /* ClinicFlow tenant onboarding + subscription controls */
 (function(){
   'use strict';
@@ -141,6 +143,22 @@
     const copy=e.target.closest('[data-cf-copy]');if(copy){e.preventDefault();const u=copy.getAttribute('data-cf-copy');navigator.clipboard?.writeText(u).then(()=>toast('Clinic invitation link copied.')).catch(()=>prompt('Copy clinic link',u));return}
     const save=e.target.closest('[data-cf-save-sub]');if(save){saveSubscription(save.getAttribute('data-cf-save-sub'));return}
   });
+  async function handleClinicAppLink(raw){
+    try{
+      const u=new URL(raw);let id=(u.pathname.match(/^\\/c\\/([a-z0-9-]+)/i)||[])[1];
+      if(!id&&u.protocol==='clinicflow:'&&u.hostname==='c')id=u.pathname.replace(/^\\//,'').split('/')[0];
+      if(!id||!sb)return;
+      if(ME&&ME.role!=='master'&&ME.id&&CL.clinic&&CL.clinic!==id){toast('This account belongs to its registered clinic.');return}
+      const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,join_code').eq('id',id).maybeSingle();
+      if(error||!data)return toast('This clinic invitation link is invalid or inactive.');
+      setClinicBrand({clinic_id:data.id,clinic_name:data.display_name||data.name,...data});
+      AU={s:'in'};D={};render();
+    }catch(e){console.warn('Clinic invitation link could not be opened:',e)}
+  }
+  if(Capacitor.isNativePlatform()){
+    App.addListener('appUrlOpen',event=>handleClinicAppLink(event.url));
+    App.getLaunchUrl().then(result=>{if(result?.url)handleClinicAppLink(result.url)}).catch(()=>{});
+  }
   if(ROUTE){selectedClinic=ROUTE[1];try{localStorage.setItem('cf_join_clinic',selectedClinic)}catch(e){}}
   if(CL.clinic==='dr-s-clinic')CL.clinic='';
 })();
