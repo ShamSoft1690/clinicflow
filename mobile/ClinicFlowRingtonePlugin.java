@@ -30,7 +30,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
         Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose ClinicFlow notification sound");
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
         if (current != null) intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current);
         startActivityForResult(call, intent, "pickResult");
@@ -40,7 +40,9 @@ public class ClinicFlowRingtonePlugin extends Plugin {
     private void pickResult(PluginCall call, ActivityResult result) {
         if (call == null) return;
         if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null) {
-            JSObject out = new JSObject();\n            out.put("cancelled", true);\n            call.resolve(out);
+            JSObject out = new JSObject();
+            out.put("cancelled", true);
+            call.resolve(out);
             return;
         }
         Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
@@ -64,7 +66,9 @@ public class ClinicFlowRingtonePlugin extends Plugin {
     @PluginMethod
     public void createChannel(PluginCall call) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            JSObject out = new JSObject();\n            out.put("created", true);\n            call.resolve(out);
+            JSObject out = new JSObject();
+            out.put("created", true);
+            call.resolve(out);
             return;
         }
         String id = call.getString("channelId", "clinicflow-notices");
@@ -84,7 +88,10 @@ public class ClinicFlowRingtonePlugin extends Plugin {
             channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), null);
         }
         manager.createNotificationChannel(channel);
-        JSObject out = new JSObject();\n        out.put("created", true);\n        out.put("channelId", id);\n        call.resolve(out);
+        JSObject out = new JSObject();
+        out.put("created", true);
+        out.put("channelId", id);
+        call.resolve(out);
     }
 
     private Uri getSavedUri() {
