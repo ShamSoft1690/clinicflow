@@ -87,7 +87,7 @@ import { Capacitor } from "@capacitor/core";
   }
   const originalBoot=boot;
   boot=async function(uid,m){
-    try{const {data:profile}=await sb.from('profiles').select('clinic,role').eq('id',uid).maybeSingle();if(profile)switchStorageTenant(profile.role==='master'?'master':profile.clinic)}catch(e){}
+    try{const {data:profile}=await sb.from('profiles').select('clinic,role').eq('id',uid).maybeSingle();if(profile){if(profile.role==='master'){switchStorageTenant('master');CL.clinic='';CLA='';selectedClinic='';selectedName='';try{localStorage.removeItem('cf_ac');localStorage.removeItem('cf_join_clinic')}catch(e){}}else switchStorageTenant(profile.clinic)}}catch(e){}
     await originalBoot(uid,m);
     if(ME&&ME.role!=='master'){
       selectedClinic=CL.clinic; selectedName=S.clinic;
