@@ -33,6 +33,8 @@ jobs:
           print(f'Extracted {len(scripts)} inline scripts')
           PY
           for f in /tmp/clinicflow-inline-*.js; do node --check "$f"; done
+      - name: Validate tenant onboarding script
+        run: node --check mobile/tenant-onboarding.js
       - name: Install Capacitor packages
         run: npm install
       - name: Prepare static web bundle
