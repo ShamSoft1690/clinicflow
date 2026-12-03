@@ -22,7 +22,7 @@ if (Capacitor.isNativePlatform()) {
     async localNotify(title, body, url) {
       const p = await LocalNotifications.checkPermissions();
       if (p.display !== "granted") return;
-      await LocalNotifications.schedule({ notifications: [{ id: Math.floor(Date.now()%2147483647), title, body, schedule: { at: new Date(Date.now()+500) }, channelId: "clinicflow-notices", extra: { url: url||"/" } }] });
+      await LocalNotifications.schedule({ notifications: [{ id: Math.floor(Date.now()%2147483647), title, body, schedule: { at: new Date(Date.now()+500) }, channelId: "clinicflow-notices", smallIcon: "ic_stat_clinicflow", largeIcon: "ic_launcher", extra: { url: url||"/" } }] });
     },
     async schedule(id,title,body,at,url) {
       const p = await LocalNotifications.checkPermissions();
