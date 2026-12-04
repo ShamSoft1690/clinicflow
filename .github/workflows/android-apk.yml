@@ -123,10 +123,25 @@ jobs:
               a=re.sub(r'dependencies\s*\{', lambda m: m.group(0)+"\n    implementation 'androidx.security:security-crypto:1.1.0-alpha06'", a, count=1)
           if 'com.google.gms.google-services' not in a:
               a += "\n\napply plugin: 'com.google.gms.google-services'\n"
-          a=re.sub(r'versionCode\s+\d+', 'versionCode 2', a, count=1)
-          a=re.sub(r'versionName\s+["\'][^"\']+["\']', 'versionName "1.0.2"', a, count=1)
+          import os
+          vc=int(os.environ['VERSION_CODE']) + 2
+          vn=os.environ['VERSION_NAME']
+          a=re.sub(r'versionCode\\s+\\d+', f'versionCode {vc}', a, count=1)
+          a=re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', f'versionName "{vn}"', a, count=1)
+          if 'signingConfigs {' not in a:
+              a=a.replace('android {', """android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                      keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                  }
+              }""", 1)
+          if 'signingConfig signingConfigs.release' not in a:
+              a=re.sub(r'(buildTypes\\s*\\{\\s*release\\s*\\{)', r"\\1\\n            signingConfig signingConfigs.release", a, count=1)
           app.write_text(a)
-          print('Firebase Gradle plugin configured; Android version set to 1.0.2 (versionCode 2).')
+          print(f'Signed release version {vn} (versionCode {vc}) configured.')
           PY
       - name: Apply ClinicFlow Android notification and launcher branding
         run: |
