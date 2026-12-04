@@ -157,6 +157,9 @@ jobs:
           from pathlib import Path
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
+          camera='<uses-permission android:name="android.permission.CAMERA" />'
+          if camera not in s:
+              s=s.replace('<application', '    '+camera+'\n    <application', 1)
           if 'clinicflow1690.pages.dev' not in s:
               block='''        <intent-filter android:autoVerify="true">
                     <action android:name="android.intent.action.VIEW" />
