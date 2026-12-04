@@ -1,4 +1,4 @@
-name: ClinicFlow Android debug APK
+name: ClinicFlow Android signed release APK
 on:
   push:
     branches: [mobile-v1]
@@ -72,9 +72,30 @@ jobs:
               p.write_text(s)
           print('Native ringtone picker registered with Capacitor.')
           PY
+      - name: Configure Android signing credentials
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            test -n "${!name}" || { echo "Missing required GitHub Actions secret: $name"; exit 1; }
+          done
+          mkdir -p android/app
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/clinicflow-upload-key.jks
+          test -s android/app/clinicflow-upload-key.jks
+          echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/android/app/clinicflow-upload-key.jks" >> "$GITHUB_ENV"
       - name: Configure Firebase Android SDK and app version
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/clinicflow-upload-key.jks
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           set -euo pipefail
           test -n "$GOOGLE_SERVICES_JSON" || (echo "GOOGLE_SERVICES_JSON secret is required" && exit 1)
@@ -208,20 +229,20 @@ jobs:
           PY
       - name: Sync web assets and native plugins
         run: npx cap sync android
-      - name: Build debug APK
-        run: cd android && ./gradlew assembleDebug
+      - name: Build signed release APK
+        run: cd android && ./gradlew assembleRelease
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: clinicflow-android-v1.0.2-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: clinicflow-android-release-${{ github.run_number }}
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
       - name: Publish or replace permanent GitHub APK download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           cp "$APK" ClinicFlow.apk
           if ! gh release view android-latest >/dev/null 2>&1; then
