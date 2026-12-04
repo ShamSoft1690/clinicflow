@@ -6,6 +6,8 @@ await copyFile("manifest.webmanifest", "www/manifest.webmanifest");
 await copyFile("sw.js", "www/sw.js");
 await copyFile("icons/clinicflow-192.svg", "www/icons/clinicflow-192.svg");
 await copyFile("icons/clinicflow-512.svg", "www/icons/clinicflow-512.svg");
+const icon180 = await (await import("node:fs/promises")).readFile("icons/clinicflow-180.png.b64", "utf8");
+await writeFile("www/icons/clinicflow-180.png", Buffer.from(icon180.trim(), "base64"));
 await build({ entryPoints: ["mobile/supabase-global.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/supabase.js" });
 await build({ entryPoints: ["mobile/native-push.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/native-push.js" });
 await build({ entryPoints: ["mobile/tenant-onboarding.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/tenant-onboarding.js" });
