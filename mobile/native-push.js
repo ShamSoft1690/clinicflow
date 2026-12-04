@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { App } from "@capacitor/app";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
@@ -30,6 +31,10 @@ async function prepareSoundChannel() {
 }
 
 if (Capacitor.isNativePlatform()) {
+  // Keep Android Back inside ClinicFlow; the web app decides the previous screen.
+  App.addListener("backButton", () => {
+    if (typeof window.__clinicflowBack === "function") window.__clinicflowBack();
+  });
   const platform = Capacitor.getPlatform();
   window.__clinicflowBiometric = platform === "android" ? {
     async availability() { return await NativeBiometric.availability(); },
