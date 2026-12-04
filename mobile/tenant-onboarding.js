@@ -4,7 +4,7 @@ import { Capacitor } from "@capacitor/core";
 (function(){
   'use strict';
   const $id=id=>document.getElementById(id);
-  let selectedClinic='',selectedName='',selectedRole='doctor',subLoading=false,blockedSubscription=null;
+  let selectedClinic='',selectedName='',selectedRole='doctor',subLoading=false,blockedSubscription=null,invitationVerified=false,qrStream=null,qrFrame=0;
   const originalAuth=auth;
   const escCF=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isRoot=()=>location.pathname==='/'||location.pathname==='/index.html';
@@ -27,15 +27,52 @@ import { Capacitor } from "@capacitor/core";
     try{localStorage.setItem('cf_join_clinic',selectedClinic)}catch(e){}
     icon();
   }
-  async function resolveCode(code){
+  async function resolveCode(code,forSignup=false){
     if(!sb)return toast('Clinic server is not connected. Please retry.');
-    if(!String(code||'').trim())return toast('Enter your clinic code.');
+    if(!String(code||'').trim())return toast('Enter your invitation code.');
     const {data,error}=await sb.rpc('resolve_clinic_code',{p_code:String(code).trim()});
     const row=Array.isArray(data)?data[0]:data;
-    if(error||!row)return toast('Clinic code not found. Check the code with your clinic.');
-    setClinicBrand(row); AU={s:'in'}; D={}; render();
-    toast(selectedName+' selected. You can now sign in or create your account.');
+    if(error||!row)return toast('Invitation code not found or expired. Ask your clinic administrator for a valid code.');
+    setClinicBrand(row); invitationVerified=true;
+    if(forSignup){AU={s:'up',st:1};D={rl:'doctor'};}else{AU={s:'in'};D={};}
+    render();toast(forSignup?'Invitation verified. Complete your account details.':selectedName+' selected. You can now sign in or create your account.');return true;
   }
+  async function acceptInvitation(raw){
+    const value=String(raw||'').trim();if(!value)return toast('Scan a clinic QR code or enter the invitation code.');
+    let u;try{u=new URL(value,location.origin)}catch(e){}
+    const match=(u?.pathname||value).match(/\\/c\\/([a-z0-9-]+)/i);
+    if(match){
+      const id=decodeURIComponent(match[1]);
+      const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,phone,whatsapp,address,join_code').eq('id',id).maybeSingle();
+      if(error||!data)return toast('This clinic invitation link is invalid or expired.');
+      setClinicBrand({clinic_id:data.id,clinic_name:data.display_name||data.name,...data});
+      invitationVerified=true;AU={s:'up',st:1};D={rl:'doctor'};render();toast('Clinic invitation verified. Complete your account details.');return;
+    }
+    return resolveCode(value,true);
+  }
+  function invitationScreen(){
+    return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">SECURE CLINIC INVITATION</span><h2>Join your<br><em>clinic team.</em></h2><p>New accounts can only be created with a valid clinic invitation. Scan your clinic QR code or enter the invitation code shared by your administrator.</p><div class="auth-feature"><span>✓</span><div><b>Verified clinic access</b><small>Your account is linked to the invited clinic</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Clinic invitation</h1><p>Verify your invitation before creating an account.</p></div><div class="box auth-form"><label>Invitation code<input id="cf-invite-code" autocomplete="off" autocapitalize="characters" placeholder="Enter invitation code"></label><p><button class="btn p" id="cf-invite-verify" style="width:100%">Verify invitation code</button></p><div class="auth-divider"><span>or</span></div><button class="btn" id="cf-invite-scan" style="width:100%">Scan clinic QR code</button><p class="mut" style="font-size:12px;text-align:center">Allow camera access when prompted. You can also open the invitation link shared by your clinic.</p><button class="btn" id="cf-invite-back" style="width:100%">Back to sign in</button></div><div class="auth-trust">Only valid clinic invitations can continue to registration</div></div></section></div>';
+  }
+  async function stopQrScan(){
+    if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=0;
+    if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}
+    document.getElementById('cf-invite-scanner')?.remove();
+  }
+  async function startQrScan(){
+    if(!navigator.mediaDevices?.getUserMedia)return toast('Camera scanning is unavailable. Enter the invitation code manually.');
+    if(!('BarcodeDetector' in window))return toast('QR scanning is not supported by this device browser. Enter the invitation code manually.');
+    try{
+      const detector=new BarcodeDetector({formats:['qr_code']});
+      const modal=document.createElement('div');modal.id='cf-invite-scanner';modal.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(3,12,24,.94);display:grid;place-items:center;padding:18px;color:#fff;text-align:center';
+      modal.innerHTML='<section style="width:min(100%,460px)"><h2 style="color:#fff">Scan clinic invitation</h2><video id="cf-invite-video" autoplay playsinline muted style="width:100%;border-radius:16px;background:#000;max-height:62vh;object-fit:cover"></video><p>Hold the QR code inside the camera view.</p><button id="cf-invite-cancel" class="btn">Cancel scan</button></section>';
+      document.body.appendChild(modal);modal.querySelector('#cf-invite-cancel').onclick=stopQrScan;
+      qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      const video=modal.querySelector('video');video.srcObject=qrStream;await video.play();
+      const tick=async()=>{if(!qrStream||!modal.isConnected)return;try{const codes=await detector.detect(video);if(codes.length){const raw=codes[0].rawValue;await stopQrScan();await acceptInvitation(raw);return}}catch(e){}qrFrame=requestAnimationFrame(tick)};
+      qrFrame=requestAnimationFrame(tick);
+    }catch(e){await stopQrScan();toast('Could not open the camera. Check camera permission or enter the invitation code manually.');}
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('[data-au="up"]'))invitationVerified=false;},true);
   function rootJoinScreen(){
     return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">ONE PLATFORM · YOUR CLINIC</span><h2>Welcome to<br><em>ClinicFlow.</em></h2><p>Join your own clinic securely. Your clinic name, staff access and workspace load automatically.</p><div class="auth-feature"><span>✓</span><div><b>Clinic-specific access</b><small>Your account stays linked to your clinic</small></div></div><div class="auth-feature"><span>✓</span><div><b>Secure onboarding</b><small>Use an invitation link, QR code or clinic code</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Join your clinic</h1><p>Open the clinic invitation link or enter the code shared by your clinic.</p></div><div class="box auth-form"><label>Clinic code<input id="cf-join-code" autocomplete="off" autocapitalize="characters" placeholder="Enter clinic code"></label><p><button class="btn p" id="cf-resolve-code" style="width:100%">Find my clinic</button></p><div class="auth-divider"><span>or</span></div><p class="mut" style="text-align:center;font-size:13px">Have a clinic invitation link? Open it directly to continue.</p><button class="btn" id="cf-master-mode" style="width:100%">Master login</button></div><div class="auth-trust">Secure, private access to your clinic workspace</div></div></section></div>';
   }
@@ -44,6 +81,7 @@ import { Capacitor } from "@capacitor/core";
     return '<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">YOUR CLINIC WORKSPACE</span><h2>'+escCF(selectedName||S.clinic)+'<br><em>Care that flows.</em></h2><p>Sign in with the account registered by your clinic. ClinicFlow will open your assigned clinic automatically.</p><div class="auth-feature"><span>✓</span><div><b>Automatic clinic routing</b><small>No Master login required for clinic staff</small></div></div></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Welcome back</h1><p>'+escCF(selectedName||'Your clinic')+' · Secure staff sign in</p></div><div class="box auth-form"><label>Sign in as<select id="cf-role">'+roles.map(([v,t])=>'<option value="'+v+'" '+(v===selectedRole?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Email<input id="cf-email" type="email" autocomplete="username" value="'+escCF(D.em||'')+'"></label><label>Password<input id="cf-password" type="password" autocomplete="current-password"></label><p><button class="btn p" id="cf-login" style="width:100%">Sign in</button></p><div class="auth-links"><div class="auth-links-primary"><a href="#" id="cf-signup">Create staff account</a><a href="#" id="cf-forgot">Forgot password?</a></div></div><p style="margin:16px 0 0"><button class="btn" id="cf-change-clinic" style="width:100%">Change clinic</button></p><p style="margin:10px 0 0"><button class="btn" id="cf-master-mode" style="width:100%">Master login</button></p></div><div class="auth-trust">Your clinic data is isolated and protected</div></div></section></div>';
   }
   auth=function(){
+    if(!ME&&AU.s==='up'&&!invitationVerified)return invitationScreen();
     if(isRoot()&&!ME){
       if(['master','fp','rec','otpm'].includes(AU.s))return originalAuth();
       if(!selectedClinic)return rootJoinScreen();
@@ -55,6 +93,7 @@ import { Capacitor } from "@capacitor/core";
   const originalRender=render;
   render=function(){
     originalRender();
+    if(!ME&&AU.s==='up'&&!invitationVerified){const code=$id('cf-invite-code'),verify=$id('cf-invite-verify'),scan=$id('cf-invite-scan'),back=$id('cf-invite-back');if(code)code.addEventListener('keydown',e=>{if(e.key==='Enter')acceptInvitation(code.value)});if(verify)verify.addEventListener('click',()=>acceptInvitation(code?.value));if(scan)scan.addEventListener('click',startQrScan);if(back)back.addEventListener('click',()=>{invitationVerified=false;AU={s:'in'};D={};render()});}
     if(ME&&ME.role!=='master'&&blockedSubscription){
       const ap=$id('app'); if(ap){ap.className='au';ap.innerHTML='<div class="auth-shell"><section class="auth-visual"><div class="auth-brand">'+mark(42)+'<span>ClinicFlow</span></div><div class="auth-copy"><span class="auth-kicker">CLINIC SUBSCRIPTION</span><h2>Keep your clinic<br><em>running smoothly.</em></h2><p>Your clinic trial has ended or its subscription needs attention. Your clinic data remains safely stored.</p></div></section><section class="auth-panel"><div class="auth-mobile-brand">'+mark(32)+'<b>ClinicFlow</b></div><div class="ac"><div class="auth-heading"><h1>Choose a plan</h1><p>'+escCF(S.clinic||'Your clinic')+'</p></div><div class="box auth-form"><div class="pc"><div><b>Free Forever</b><p class="mut">Full ClinicFlow features · no expiry · Rs. 0</p></div><button class="btn p" data-cf-request-plan="free_forever">Activate Free Forever</button></div><div class="pc"><div><b>Weekly</b><p class="mut">Weekly subscription · '+(blockedSubscription.amount?'Rs. '+escCF(blockedSubscription.amount):'Price set by Master')+'</p></div><button class="btn" data-cf-request-plan="weekly">Request Weekly</button></div><div class="pc"><div><b>Monthly</b><p class="mut">Monthly subscription · '+(blockedSubscription.amount?'Rs. '+escCF(blockedSubscription.amount):'Price set by Master')+'</p></div><button class="btn" data-cf-request-plan="monthly">Request Monthly</button></div><p class="mut">Weekly and Monthly requests remain pending until ShamSoft verifies payment and activates the plan. Contact your clinic administrator if you are not the clinic admin.</p><p><button class="btn" data-cf-signout>Sign out</button></p></div></div></div></section></div>';}
       return;
@@ -70,7 +109,7 @@ import { Capacitor } from "@capacitor/core";
         if(!D.em||!D.pw)return toast('Enter your email and password.');
         await cin(selectedRole==='admin'?'admin':selectedRole==='pharmacy'?'pharmacy':'staff');
       });
-      const signup=$id('cf-signup');if(signup)signup.addEventListener('click',e=>{e.preventDefault();AU={s:'up',st:1};D={rl:'doctor'};render()});
+      const signup=$id('cf-signup');if(signup)signup.addEventListener('click',e=>{e.preventDefault();invitationVerified=false;AU={s:'up',st:1};D={rl:'doctor'};render()});
       const forgot=$id('cf-forgot');if(forgot)forgot.addEventListener('click',e=>{e.preventDefault();AU={s:'fp',st:1};D={};render()});
       const change=$id('cf-change-clinic');if(change)change.addEventListener('click',()=>{selectedClinic='';selectedName='';try{localStorage.removeItem('cf_join_clinic')}catch(e){}AU={s:'in'};D={};render()});
       const master=$id('cf-master-mode');if(master)master.addEventListener('click',()=>{AU={s:'master'};D={};render()});
