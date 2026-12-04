@@ -82,12 +82,9 @@ import { Capacitor } from "@capacitor/core";
   }
   auth=function(){
     if(!ME&&AU.s==='up'&&!invitationVerified)return invitationScreen();
-    if(isRoot()&&!ME){
-      if(['master','fp','rec','otpm'].includes(AU.s))return originalAuth();
-      if(!selectedClinic)return rootJoinScreen();
-      if(AU.s==='up'||AU.s==='fp'||AU.s==='pending'||AU.s.startsWith('otp')||AU.s==='rec')return originalAuth();
-      return selectedRootScreen();
-    }
+    /* Root URL always shows the standard ClinicFlow sign-in.
+       Clinic membership is resolved from the authenticated profile at login;
+       clinic invitations are requested only after Create Account. */
     return originalAuth();
   };
   const originalRender=render;
