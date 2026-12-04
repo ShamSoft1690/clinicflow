@@ -40,7 +40,7 @@ import { Capacitor } from "@capacitor/core";
   async function acceptInvitation(raw){
     const value=String(raw||'').trim();if(!value)return toast('Scan a clinic QR code or enter the invitation code.');
     let u;try{u=new URL(value,location.origin)}catch(e){}
-    const match=(u?.pathname||value).match(/\\/c\\/([a-z0-9-]+)/i);
+    const match=(u?.pathname||value).match(/\/c\/([a-z0-9-]+)/i);
     if(match){
       const id=decodeURIComponent(match[1]);
       const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,phone,whatsapp,address,join_code').eq('id',id).maybeSingle();
