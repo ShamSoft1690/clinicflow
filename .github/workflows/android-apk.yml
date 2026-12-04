@@ -126,8 +126,8 @@ jobs:
           import os
           vc=int(os.environ['VERSION_CODE']) + 2
           vn=os.environ['VERSION_NAME']
-          a=re.sub(r'versionCode\\s+\\d+', f'versionCode {vc}', a, count=1)
-          a=re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', f'versionName "{vn}"', a, count=1)
+          a=re.sub(r'versionCode\s+\d+', f'versionCode {vc}', a, count=1)
+          a=re.sub(r'versionName\s+["\'][^"\']+["\']', f'versionName "{vn}"', a, count=1)
           if 'signingConfigs {' not in a:
               a=a.replace('android {', """android {
               signingConfigs {
@@ -139,7 +139,7 @@ jobs:
                   }
               }""", 1)
           if 'signingConfig signingConfigs.release' not in a:
-              a=re.sub(r'(buildTypes\\s*\\{\\s*release\\s*\\{)', r"\\1\\n            signingConfig signingConfigs.release", a, count=1)
+              a=re.sub(r'(buildTypes\s*\{\s*release\s*\{)', r"\1\n            signingConfig signingConfigs.release", a, count=1)
           app.write_text(a)
           print(f'Signed release version {vn} (versionCode {vc}) configured.')
           PY
