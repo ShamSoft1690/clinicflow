@@ -59,9 +59,7 @@ grant select on public.clinic_subscriptions to authenticated;
 
 -- Replace the legacy function without changing its result shape for callers.
 -- It now only creates a pending request and never changes the live plan.
-drop function if exists public.request_clinic_subscription(text);
-
-create function public.request_clinic_subscription(p_plan text)
+create or replace function public.request_clinic_subscription(p_plan text)
 returns table(plan text, status text, ends_at timestamptz)
 language plpgsql
 security definer
@@ -128,7 +126,7 @@ begin
     raise exception 'MASTER_ONLY';
   end if;
 
-  if p_action not in ('approve_request','reject_request','activate','change','renew','suspend') then
+  if p_action is null or p_action not in ('approve_request','reject_request','activate','change','renew','suspend') then
     raise exception 'INVALID_ACTION';
   end if;
 
