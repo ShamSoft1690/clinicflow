@@ -607,6 +607,78 @@ ${L('Consultation fee',money(f))}<div class="l tot"><span>Total</span><b>${money
 <div class="rc-ac no-print">${a.paid?'':`<select data-k="pm2" aria-label="Payment method">${opt(['Cash','Card','Online'],D.pm2||'Cash')}</select><button class="btn p" data-a="rpaid" data-id="${a.id}">Mark as paid</button>`}<button class="btn${a.paid?' p':''}" data-a="print">Print receipt</button>${scoped()?'':`<button class="btn w" data-a="rwa" data-id="${a.id}">WhatsApp confirmation</button>`}<button class="btn" data-a="rclose">Close</button></div></div></div>`}
 
 const NTYPE={booked:['Appointment booked','A new appointment was booked for {date} at {time}.'],reminder:['Appointment reminder','An appointment is scheduled for {date} at {time}.'],checkin:['Patient checked in','A patient checked in.'],waiting:['Patient waiting','A patient is waiting to be seen.'],completed:['Checkup completed','A checkup was marked complete.'],followup:['Follow-up due','A patient is due for a follow-up.'],recall:['Recall reminder','A patient is due for another checkup.'],noshow:['Missed appointment','An appointment was marked no-show.'],daily:['Daily summary','Reception daily summary is ready.'],custom:['Custom reminder','You have a clinic reminder']};
+let ANNOUNCEMENTS=[],ANN_READ=new Set(),ANN_LAST=0,ANN_LOADING=false;
+function announcementReadKey(){return 'cf_announcement_read_'+(ME?.id||'guest')}
+function announcementEventReads(){try{return new Set(JSON.parse(localStorage.getItem(announcementReadKey())||'[]'))}catch(e){return new Set()}}
+function announcementUnreadCount(){
+ const eventReads=announcementEventReads();
+ return ANNOUNCEMENTS.filter(x=>!ANN_READ.has(x.id)).length+S.notify.filter(x=>x.kind==='event'&&!eventReads.has(x.id)).length;
+}
+async function loadAnnouncements(force=false){
+ if(!sb||!ME||ANN_LOADING||(!force&&Date.now()-ANN_LAST<60000))return;
+ ANN_LOADING=true;
+ try{
+  const [ar,rr]=await Promise.all([
+   sb.from('master_announcements').select('id,title,body,link,image_url,target_roles,status,starts_at,expires_at,created_at,push_sent,push_error').order('created_at',{ascending:false}).limit(100),
+   sb.from('master_announcement_reads').select('announcement_id,read_at').eq('user_id',ME.id)
+  ]);
+  if(ar.error)throw ar.error;
+  ANNOUNCEMENTS=ar.data||[];
+  if(rr.error&&rr.error.code!=='42P01')throw rr.error;
+  ANN_READ=new Set((rr.data||[]).map(x=>x.announcement_id));
+  ANN_LAST=Date.now();
+ }catch(e){console.warn('Announcement inbox load failed:',e);ANN_LAST=Date.now()-45000}
+ finally{ANN_LOADING=false}
+}
+async function markAnnouncementsRead(){
+ if(!ME)return;
+ const unread=ANNOUNCEMENTS.filter(x=>!ANN_READ.has(x.id));
+ if(unread.length&&sb){
+  const rows=unread.map(x=>({announcement_id:x.id,user_id:ME.id,read_at:new Date().toISOString()}));
+  const {error}=await sb.from('master_announcement_reads').upsert(rows,{onConflict:'announcement_id,user_id'});
+  if(error)console.warn('Could not mark announcements read:',error);
+  else unread.forEach(x=>ANN_READ.add(x.id));
+ }
+ const eventIds=S.notify.filter(x=>x.kind==='event').map(x=>x.id);
+ try{localStorage.setItem(announcementReadKey(),JSON.stringify([...new Set([...announcementEventReads(),...eventIds])]))}catch(e){}
+}
+function announcementsPage(){
+ const events=S.notify.filter(x=>x.kind==='event').slice().sort((a,b)=>(b.at||0)-(a.at||0));
+ const rows=ANNOUNCEMENTS.map(x=>({id:x.id,title:x.title,body:x.body,link:x.link,image_url:x.image_url,at:x.created_at,read:ANN_READ.has(x.id),kind:'campaign'}));
+ const local=events.map(x=>({id:x.id,title:x.title,body:x.body,link:'/?view=today',at:new Date(x.at||Date.now()).toISOString(),read:announcementEventReads().has(x.id),kind:'clinic'}));
+ const all=[...rows,...local].sort((a,b)=>new Date(b.at)-new Date(a.at));
+ return '<div class="hd"><div><h1>Notifications</h1><p>Clinic updates, appointment alerts, promotions and offers.</p></div><button class="btn" data-a="annrefresh">Refresh</button></div>'+
+ (all.map(x=>'<div class="box" style="border-left:4px solid '+(x.read?'var(--ln)':'var(--g)')+'">'+(x.image_url&&/^https:\/\//i.test(x.image_url)?'<img src="'+esc(x.image_url)+'" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px">':'')+'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span class="tag">'+(x.kind==='campaign'?'ShamSoft · Promotion':'Clinic activity')+'</span>'+(x.read?'':'<b style="color:var(--g)">NEW</b>')+'</div><h3>'+esc(x.title)+'</h3><p style="white-space:pre-wrap">'+esc(x.body)+'</p><small class="mut">'+esc(new Date(x.at).toLocaleString())+'</small>'+(x.link?'<p><button class="btn p" data-a="annopen" data-id="'+esc(x.id)+'">Open in ClinicFlow</button></p>':'')+'</div>').join('')||'<div class="box"><div class="empty">No notifications yet. New clinic alerts and ShamSoft promotions will appear here.</div></div>');
+}
+function masterAnnouncementsBox(){
+ const rows=ANNOUNCEMENTS.slice(0,20);
+ return '<div class="box"><div class="hd"><div><h2>ShamSoft announcements & promotions</h2><p class="mut">Send offers, deals, product updates and important messages to clinic customers.</p></div><button class="btn" data-a="annrefresh">Refresh</button></div>'+
+ '<label>Campaign title<input data-k="annTitle" maxlength="140" placeholder="e.g. Special ClinicFlow offer"></label>'+
+ '<label>Message<textarea data-k="annBody" rows="4" maxlength="2000" placeholder="Write your promotion or announcement"></textarea></label>'+
+ '<div class="fm"><label>In-app destination<input data-k="annLink" value="'+esc(D.annLink||'/')+'" placeholder="/?view=today"></label><label>Optional image URL (HTTPS)<input data-k="annImage" value="'+esc(D.annImage||'')+'" placeholder="https://..."></label></div>'+
+ '<label>Recipients<select data-k="annRoles">'+opt([['all','All approved clinic users'],['admin','Clinic admins'],['reception','Reception teams'],['doctor','Doctors'],['pharmacy','Pharmacy teams']],D.annRoles||'all')+'</select></label>'+
+ '<p class="mut">Campaigns appear in the in-app notification inbox and are sent as push notifications to registered devices. The destination must be an internal ClinicFlow path beginning with /.</p>'+
+ '<button class="btn p" data-a="broadcast">Publish & send push notification</button>'+
+ '<h3>Recent campaigns</h3>'+(rows.map(x=>'<div class="row"><div class="gr"><b>'+esc(x.title)+'</b><small>'+esc(new Date(x.created_at).toLocaleString())+' · '+(x.push_sent||0)+' push delivered'+(x.push_error?' · Push setup error':'')+'</small></div><span class="tag">'+esc(x.status)+'</span></div>').join('')||'<div class="empty">No campaigns sent yet.</div>')+'</div>';
+}
+async function sendMasterAnnouncement(){
+ if(ME?.role!=='master')return toast('Only ShamSoft Master can send customer promotions.');
+ const title=(D.annTitle||'').trim(),body=(D.annBody||'').trim(),link=(D.annLink||'/').trim(),image=(D.annImage||'').trim();
+ const pick=D.annRoles||'all',roles=pick==='all'?['admin','reception','doctor','pharmacy']:[pick];
+ if(!title||!body)return toast('Enter a campaign title and message.');
+ if(!link.startsWith('/')||link.startsWith('//'))return toast('Use an internal ClinicFlow link starting with /.');
+ if(image&&!/^https:\/\//i.test(image))return toast('Image URL must start with https://');
+ if(!sb)return toast('Supabase connection is required.');
+ const btn=document.querySelector('[data-a="broadcast"]');if(btn)btn.disabled=true;
+ try{
+  const {data,error}=await sb.functions.invoke('clinicflow-push',{body:{action:'broadcast',title,body,link,image_url:image||null,target_roles:roles}});
+  if(error||data?.error)throw new Error(error?.message||data?.error||'Campaign could not be sent.');
+  D.annTitle=D.annBody=D.annImage='';D.annLink='/';D.annRoles='all';
+  await loadAnnouncements(true);render();
+  toast(data.sent?'Promotion published and push sent to '+data.sent+' devices.':'Promotion published in-app; push delivery is not configured or no devices are registered.');
+ }catch(e){toast('Promotion failed: '+(e.message||'check push service configuration.'))}
+ finally{const b=document.querySelector('[data-a="broadcast"]');if(b)b.disabled=false}
+}
 function nf(s,a){const p=pt(a&&a.pid)||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>({name:p.name||'Patient',doctor:a&&a.doc||'doctor',date:a&&a.date||T(),time:a&&a.time||'',clinic:S.clinic||'Clinic'})[k]||m)}
 function nlocal(t,b,l){if(window.__clinicflowPush&&window.__clinicflowPush.localNotify){window.__clinicflowPush.localNotify(t,b,l).catch(()=>{});return}if(!('Notification'in window)||Notification.permission!=='granted')return;try{const n=new Notification(t,{body:b,icon:'/icons/clinicflow-192.svg'});n.onclick=()=>{window.focus();if(l&&l!='/')location.href=l;n.close()}}catch(e){}}
 async function nperm(){if(window.__clinicflowPush){try{const ok=await window.__clinicflowPush.enable();if(ok){toast('Notification access enabled. Registering this device…');setTimeout(registerPushDevice,800)}else{toast('Please allow notifications in Android Settings → Apps → ClinicFlow → Notifications.');showNotifPrompt()}return}catch(e){console.warn('Native notification permission:',e);toast('Could not request notification access. Check Android app permissions.');showNotifPrompt();return}}if(/Capacitor/i.test(navigator.userAgent))return toast('Please update ClinicFlow to the latest Android app to enable device notifications.');if(!('Notification'in window))return toast('This browser does not support notifications. Open ClinicFlow in the Android app.');const p=await Notification.requestPermission();if(p==='granted'){nlocal('ClinicFlow enabled','This device can show reminders while the app is open.');render()}else{toast('Permission denied. Enable notifications in device settings.');showNotifPrompt()}}
