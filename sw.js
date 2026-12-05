@@ -1,4 +1,4 @@
-const CACHE = "clinicflow-shell-v2";
+const CACHE = "clinicflow-shell-v3";
 const SHELL = [
   "/", "/index.html", "/manifest.webmanifest",
   "/icons/clinicflow-192.svg", "/icons/clinicflow-512.svg",
