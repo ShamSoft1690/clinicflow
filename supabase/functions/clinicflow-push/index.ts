@@ -16,7 +16,7 @@ async function sendToAllCustomers(title:string,body:string,link:string,roles:str
   const ids=new Set((profiles||[]).filter(p=>allowed.has(p.role)).map(p=>p.id));
   const tokens=[...new Set((devices||[]).filter(d=>ids.has(d.user_id)).map(d=>d.token))];
   if(!tokens.length)return {sent:0,invalid:0};
-  const auth=await accessToken();let sent=0,invalid=0,errors=0;
+  const auth=await accessToken();let sent=0,invalid=0,errors=0;const deadTokens:string[]=[];
   for(const token of tokens){
     const notification:any={title,body};if(imageUrl)notification.image=imageUrl;
     const androidNotification:any={channel_id:"clinicflow-notices",icon:"ic_stat_clinicflow"};if(imageUrl)androidNotification.image=imageUrl;
@@ -25,10 +25,10 @@ async function sendToAllCustomers(title:string,body:string,link:string,roles:str
       body:JSON.stringify({message:{token,notification,data:{title,body,url:link,...(imageUrl?{image:imageUrl}:{})},android:{priority:"HIGH",notification:androidNotification},apns:{payload:{aps:{sound:"default"}}}}})
     });
     if(r.ok)sent++;
-    else if(r.status===404||r.status===400)invalid++;
+    else if(r.status===404||r.status===400){invalid++;deadTokens.push(token);}
     else {errors++;console.warn("FCM broadcast error",r.status,await r.text())}
   }
-  if(invalid){const bad=(devices||[]).filter(d=>ids.has(d.user_id)).map(d=>d.token);if(bad.length)await svc.from("push_devices").delete().in("token",bad)}
+  if(deadTokens.length)await svc.from("push_devices").delete().in("token",deadTokens)
   return {sent,invalid,errors};
 }
 const allowedRoles=["master","admin","doctor","reception","pharmacy"];
