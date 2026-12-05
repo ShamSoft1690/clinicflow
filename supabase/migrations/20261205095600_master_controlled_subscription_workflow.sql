@@ -24,15 +24,22 @@ create index if not exists clinic_subscription_requests_clinic_created_idx
   on public.clinic_subscription_requests (clinic, created_at desc);
 create index if not exists clinic_subscription_requests_status_created_idx
   on public.clinic_subscription_requests (status, created_at desc);
+create index if not exists clinic_subscription_requests_requested_by_idx
+  on public.clinic_subscription_requests (requested_by);
+create index if not exists clinic_subscription_requests_processed_by_idx
+  on public.clinic_subscription_requests (processed_by);
 
 alter table public.clinic_subscription_requests enable row level security;
 
 drop policy if exists "clinic admins read own subscription requests" on public.clinic_subscription_requests;
-create policy "clinic admins read own subscription requests"
+drop policy if exists "master reads all subscription requests" on public.clinic_subscription_requests;
+drop policy if exists "admins and master read subscription requests" on public.clinic_subscription_requests;
+create policy "admins and master read subscription requests"
   on public.clinic_subscription_requests
   for select to authenticated
   using (
-    exists (
+    (select public.my_role()) = 'master'
+    or exists (
       select 1 from public.profiles p
       where p.id = (select auth.uid())
         and p.clinic = clinic_subscription_requests.clinic
@@ -40,12 +47,6 @@ create policy "clinic admins read own subscription requests"
         and p.status = 'approved'
     )
   );
-
-drop policy if exists "master reads all subscription requests" on public.clinic_subscription_requests;
-create policy "master reads all subscription requests"
-  on public.clinic_subscription_requests
-  for select to authenticated
-  using (public.my_role() = 'master');
 
 revoke all on public.clinic_subscription_requests from public, anon, authenticated;
 grant select on public.clinic_subscription_requests to authenticated;
@@ -56,6 +57,25 @@ revoke all on public.clinic_subscriptions from public, anon;
 revoke insert, update, delete, truncate, references, trigger
   on public.clinic_subscriptions from authenticated;
 grant select on public.clinic_subscriptions to authenticated;
+
+-- Keep one read policy for Admin-own-clinic and Master-wide access. All writes
+-- are intentionally routed through the Master-guarded SECURITY DEFINER RPC.
+drop policy if exists "master manages subscriptions" on public.clinic_subscriptions;
+drop policy if exists "clinic admins read own subscription" on public.clinic_subscriptions;
+drop policy if exists "admins and master read subscriptions" on public.clinic_subscriptions;
+create policy "admins and master read subscriptions"
+  on public.clinic_subscriptions
+  for select to authenticated
+  using (
+    (select public.my_role()) = 'master'
+    or exists (
+      select 1 from public.profiles p
+      where p.id = (select auth.uid())
+        and p.clinic = clinic_subscriptions.clinic
+        and p.role = 'admin'
+        and p.status = 'approved'
+    )
+  );
 
 -- Replace the legacy function without changing its result shape for callers.
 -- It now only creates a pending request and never changes the live plan.
