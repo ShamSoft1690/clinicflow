@@ -799,7 +799,23 @@ case'wipe':if(!D.w){D.w=1;return toast('Tap again to clear all patients, appoint
 case'reset':{const us=S.users,m=S.cfg.master,lg=S.cfg.logo,br=S.cfg.brand;S=seed();S.users=us;S.cfg.master=m;S.cfg.logo=lg;S.cfg.brand=br;D={};sel=null;break}}
 if(sb&&['apr','rej','mka'].includes(d.a)){const u=S.users.find(x=>x.id==id);if(u)sb.from('profiles').update({status:u.status,role:u.role}).eq('id',id).then(r=>{if(r.error)toast('Couldn’t update that account.')})}
 save();render()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(RC||D.rxp||D.prc)){RC=null;D.rxp=null;D.prc=null;render()}if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const t=e.target;if(t&&t.dataset&&t.dataset.bc){e.preventDefault();bcApply(t.dataset.bc,t.value);return}if(!t||t.tagName!='INPUT'||/^(button|submit|checkbox|radio|file)$/.test(t.type)||t.dataset.q!==undefined)return;const c=t.closest('.fm,.ac,.box');if(!c)return;e.preventDefault();const f=[...c.querySelectorAll('input:not([type=file]):not([type=hidden]):not([disabled]):not([readonly]),select:not([disabled])')].filter(x=>x.offsetParent),i=f.indexOf(t);if(i>-1&&i<f.length-1){f[i+1].focus();try{f[i+1].select()}catch(x){}return}const r=t.closest('.ac,.box')||c,b=[...r.querySelectorAll('button[data-a]')].filter(x=>x.offsetParent&&x.dataset.a!='bio');(b.find(x=>/\bp\b/.test(x.className))||b[0])?.click()});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'&&(RC||D.rxp||D.prc)){RC=null;D.rxp=null;D.prc=null;render();return}
+if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+const t=e.target;if(!t||!t.tagName)return;
+if(t.dataset?.bc){e.preventDefault();bcApply(t.dataset.bc,t.value);return}
+if(!['INPUT','SELECT','TEXTAREA'].includes(t.tagName))return;
+if(t.tagName==='TEXTAREA'&&!e.ctrlKey&&!e.metaKey)return;
+if(t.dataset?.q!==undefined)return;
+if(t.tagName==='INPUT'&&/^(button|submit|checkbox|radio|file|image)$/i.test(t.type))return;
+const c=t.closest('.fm,.ac,.box');if(!c)return;
+e.preventDefault();
+const f=[...c.querySelectorAll('input:not([type=file]):not([type=hidden]):not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]),select:not([disabled]),textarea:not([disabled])')].filter(x=>x.offsetParent!==null&&!x.readOnly);
+const i=f.indexOf(t);
+if(i>-1&&i<f.length-1){const n=f[i+1];n.focus();if(n.tagName==='INPUT'&&/^(text|search|tel|url|email|number)$/i.test(n.type)){try{n.select()}catch(x){}}return}
+const r=t.closest('.ac,.box')||c,b=[...r.querySelectorAll('button[data-a]')].filter(x=>x.offsetParent!==null&&x.dataset.a!=='bio'&&!x.disabled);
+(b.find(x=>/\bp\b/.test(x.className))||b[0])?.click()
+});
 (async()=>{await cloud();let ch=0;if(!S.users){S.users=[];ch=1}let idle;const bump=()=>{clearTimeout(idle);if(ME)idle=setTimeout(()=>{const role=ME?.role;if(role!='master')try{localStorage.setItem('cf_bio_signed_out','1')}catch(e){}if(sb)cout(role=='master'?'global':'preserve');ME=null;try{localStorage.removeItem(SK)}catch(e){}D={};AU={s:'in'};render();toast('You were signed out after 30 minutes of inactivity.')},18e5)};['click','keydown','touchstart'].forEach(v=>document.addEventListener(v,bump,{passive:true}));if(ch)save();try{const s=JSON.parse(localStorage.getItem(SK));if(s&&(s.role=='master'||S.users.some(u=>u.id==s.id&&u.status=='approved'))&&(!sb||OFFLINE_MODE||!navigator.onLine)){ME=s;SNAP=snap();OFFLINE_MODE=true}}catch(e){}S=mig(S);if(sb&&ME&&dirty())save();else lsave();render()})();
 window.addEventListener('offline',()=>{OFFLINE_MODE=true;render()});
 window.addEventListener('online',()=>{if(ME&&sb){OFFLINE_MODE=false;toast('Connection restored. Syncing offline changes…');push().then(()=>render())}else{OFFLINE_MODE=false;render()}});
