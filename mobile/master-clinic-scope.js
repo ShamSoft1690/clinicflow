@@ -1,4 +1,4 @@
-/* ClinicFlow Master: scope the account list to the clinic currently opened. */
+/* ClinicFlow Master: show only accounts assigned to the clinic currently opened. */
 (() => {
   const originalLoadUsers = loadU;
   let scopedClinicId = '';
@@ -6,8 +6,8 @@
 
   loadU = async function (uid) {
     await originalLoadUsers(uid);
-
     const clinicId = ME?.role === 'master' ? AC() : '';
+
     if (!clinicId) {
       scopedClinicId = '';
       scopedAccountIds = new Set();
@@ -31,9 +31,7 @@
 
   const originalClinicsBox = clinicsBox;
   clinicsBox = function () {
-    if (ME?.role !== 'master' || !AC()) {
-      return originalClinicsBox();
-    }
+    if (ME?.role !== 'master' || !AC()) return originalClinicsBox();
 
     const selectedClinicId = AC();
     const allUsers = S.users;
