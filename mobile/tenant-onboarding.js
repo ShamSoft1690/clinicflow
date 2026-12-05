@@ -134,11 +134,10 @@ import { Capacitor } from "@capacitor/core";
     if(ME&&ME.role!=='master'){
       selectedClinic=CL.clinic; selectedName=S.clinic;
       try{
-        const {data,error}=await sb.from('clinic_subscriptions').select('*').eq('clinic',CL.clinic).maybeSingle();
+        if(!CL.clinic)throw new Error('Your account is not assigned to a clinic.');
+        const {data:hasAccess,error}=await sb.rpc('clinic_has_access',{p_clinic:CL.clinic});
         if(error)throw error;
-        const now=Date.now();
-        const active=!!data&&((data.plan==='trial'&&data.status==='trial'&&data.ends_at&&new Date(data.ends_at).getTime()>now)||(data.plan==='free_forever'&&data.status==='active')||(['weekly','monthly'].includes(data.plan)&&data.status==='active'&&(!data.ends_at||new Date(data.ends_at).getTime()>now)));
-        blockedSubscription=active?null:(data||{plan:'trial',status:'expired',amount:null});
+        blockedSubscription=hasAccess?null:{plan:'trial',status:'expired',amount:null};
       }catch(e){console.warn('Subscription status could not be checked:',e);blockedSubscription={status:'unavailable',amount:null};}
       render();
     }
@@ -165,7 +164,7 @@ import { Capacitor } from "@capacitor/core";
       host.innerHTML=(CLIST||[]).map(c=>{
         const x=byClinic.get(c.id)||{plan:'trial',status:'trial',ends_at:null,amount:''};
         const end=x.plan==='trial'&&!x.trial_started_at?'Starts after first clinic admin is approved':x.ends_at?new Date(x.ends_at).toLocaleString():'No expiry';
-        return '<div class="pc" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+escCF(c.display_name||c.name)+'</b><span class="bd '+(x.status==='active'?'ok':x.status==='suspended'?'no':'wn')+'">'+escCF(x.status)+'</span></div><div class="fm" style="margin-top:10px"><label>Plan<select data-cf-plan="'+escCF(c.id)+'"><option value="trial" '+(x.plan==='trial'?'selected':'')+'>14-day trial</option><option value="weekly" '+(x.plan==='weekly'?'selected':'')+'>Weekly</option><option value="monthly" '+(x.plan==='monthly'?'selected':'')+'>Monthly</option><option value="free_forever" '+(x.plan==='free_forever'?'selected':'')+'>Free Forever</option></select></label><label>Amount (PKR)<input type="number" min="0" step="1" data-cf-amount="'+escCF(c.id)+'" value="'+(x.amount??'')+'" placeholder="Set price later"></label><label>Status<select data-cf-status="'+escCF(c.id)+'"><option value="trial" '+(x.status==='trial'?'selected':'')+'>Trial</option><option value="pending_payment" '+(x.status==='pending_payment'?'selected':'')+'>Payment pending</option><option value="active" '+(x.status==='active'?'selected':'')+'>Active</option><option value="expired" '+(x.status==='expired'?'selected':'')+'>Expired</option><option value="suspended" '+(x.status==='suspended'?'selected':'')+'>Suspended</option></select></label></div><div class="mut" style="font-size:12px;margin:8px 0">Ends: '+escCF(end)+' · '+(x.plan==='free_forever'?'Permanent free access':'Plan controlled by Master')+'</div><button class="btn p" data-cf-save-sub="'+escCF(c.id)+'">Save subscription</button></div>';
+        return '<div class="pc" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+escCF(c.display_name||c.name)+'</b><span class="bd '+(x.status==='active'?'ok':x.status==='suspended'?'no':'wn')+'">'+escCF(x.status)+'</span></div><div class="fm" style="margin-top:10px"><label>Plan<select data-cf-plan="'+escCF(c.id)+'"><option value="trial" '+(x.plan==='trial'?'selected':'')+'>14-day trial</option><option value="weekly" '+(x.plan==='weekly'?'selected':'')+'>Weekly</option><option value="monthly" '+(x.plan==='monthly'?'selected':'')+'>Monthly</option><option value="free_forever" '+(x.plan==='free_forever'?'selected':'')+'>Free Forever</option></select></label><label>Amount (PKR)<input type="number" min="0" step="1" data-cf-amount="'+escCF(c.id)+'" value="'+(x.amount??'')+'" placeholder="Set price later"></label><label>Status<select data-cf-status="'+escCF(c.id)+'"><option value="active" '+(x.status==='active'?'selected':'')+'>Active</option><option value="suspended" '+(x.status==='suspended'?'selected':'')+'>Suspended</option></select></label></div><div class="mut" style="font-size:12px;margin:8px 0">Ends: '+escCF(end)+' · '+(x.plan==='free_forever'?'Permanent free access':'Plan controlled by Master')+'</div><button class="btn p" data-cf-save-sub="'+escCF(c.id)+'">Save subscription</button></div>';
       }).join('')||'<p class="empty">No clinics found.</p>';
     }catch(e){const host=$id('cf-subscriptions');if(host)host.innerHTML='<p class="mut">Subscription records could not be loaded: '+escCF(e.message)+'</p>'}
     finally{subLoading=false}
@@ -177,13 +176,14 @@ import { Capacitor } from "@capacitor/core";
     const raw=document.querySelector('[data-cf-amount="'+CSS.escape(id)+'"]')?.value;
     const amount=raw===''?null:Number(raw);
     if(amount!==null&&(!Number.isFinite(amount)||amount<0))return toast('Enter a valid subscription amount.');
-    let ends_at=null,starts_at=new Date().toISOString();
-    if(plan==='trial')ends_at=new Date(Date.now()+14*86400000).toISOString();
-    if(plan==='weekly')ends_at=new Date(Date.now()+7*86400000).toISOString();
-    if(plan==='monthly'){const d=new Date();d.setMonth(d.getMonth()+1);ends_at=d.toISOString()}
-    const finalStatus=plan==='free_forever'?'active':plan==='trial'?'trial':status;
-    const {error}=await sb.from('clinic_subscriptions').upsert({clinic:id,plan,status:finalStatus,starts_at,ends_at,amount:plan==='free_forever'?0:amount,currency:'PKR',updated_at:new Date().toISOString()},{onConflict:'clinic'});
-    if(error)return toast('Subscription could not be saved: '+error.message);
+    if(status==='suspended'){
+      const {error}=await sb.rpc('master_manage_clinic_subscription',{p_action:'suspend',p_clinic:id,p_request_id:null,p_plan:null,p_days:null,p_amount:amount,p_notes:null});
+      if(error)return toast('Subscription could not be suspended: '+error.message);
+    }else{
+      const days=plan==='trial'?14:plan==='weekly'?7:plan==='monthly'?30:null;
+      const {error}=await sb.rpc('master_manage_clinic_subscription',{p_action:'activate',p_clinic:id,p_request_id:null,p_plan:plan,p_days:days,p_amount:plan==='free_forever'?0:amount,p_notes:null});
+      if(error)return toast('Subscription could not be saved: '+error.message);
+    }
     toast('Subscription updated.');await loadSubscriptionRows();
   }
   let cfQrScriptPromise=null;
