@@ -43,9 +43,10 @@ import { Capacitor } from "@capacitor/core";
     const match=(u?.pathname||value).match(/\/c\/([a-z0-9-]+)/i);
     if(match){
       const id=decodeURIComponent(match[1]);
-      const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,phone,whatsapp,address,join_code').eq('id',id).maybeSingle();
-      if(error||!data)return toast('This clinic invitation link is invalid or expired.');
-      setClinicBrand({clinic_id:data.id,clinic_name:data.display_name||data.name,...data});
+      const {data,error}=await sb.rpc('resolve_clinic_code',{p_code:id});
+      const row=Array.isArray(data)?data[0]:data;
+      if(error||!row)return toast('This clinic invitation link is invalid or expired. Ask your administrator for a fresh link.');
+      setClinicBrand(row);
       invitationVerified=true;AU={s:'up',st:1};D={rl:'doctor'};render();toast('Clinic invitation verified. Complete your account details.');return;
     }
     return resolveCode(value,true);
@@ -258,9 +259,10 @@ import { Capacitor } from "@capacitor/core";
       if(!id&&u.protocol==='clinicflow:'&&u.hostname==='c')id=u.pathname.replace(/^\//,'').split('/')[0];
       if(!id||!sb)return;
       if(ME&&ME.role!=='master'&&ME.id&&CL.clinic&&CL.clinic!==id){history.replaceState({clinicflow:true,clinic:CL.clinic},'', '/c/'+encodeURIComponent(CL.clinic));toast('This account belongs to its registered clinic.');return}
-      const {data,error}=await sb.from('clinics').select('id,name,display_name,brand,logo_url,brand_color,join_code').eq('id',id).maybeSingle();
-      if(error||!data)return toast('This clinic invitation link is invalid or inactive.');
-      setClinicBrand({clinic_id:data.id,clinic_name:data.display_name||data.name,...data});
+      const {data,error}=await sb.rpc('resolve_clinic_code',{p_code:id});
+      const row=Array.isArray(data)?data[0]:data;
+      if(error||!row)return toast('This clinic invitation link is invalid or inactive. Ask your administrator for a fresh link.');
+      setClinicBrand(row);
       AU={s:'in'};D={};render();
     }catch(e){console.warn('Clinic invitation link could not be opened:',e)}
   }
