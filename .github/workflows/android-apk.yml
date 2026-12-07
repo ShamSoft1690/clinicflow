@@ -196,6 +196,16 @@ jobs:
           camera='<uses-permission android:name="android.permission.CAMERA" />'
           if camera not in s:
               s=s.replace('<application', '    '+camera+'\n    <application', 1)
+          if 'com.shamsoft.clinicflow' not in s:
+              deep='''                <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="com.shamsoft.clinicflow" android:host="login-callback" />
+                </intent-filter>
+          '''
+              if '</activity>' not in s: raise SystemExit('Main activity not found for OAuth deep link')
+              s=s.replace('</activity>', deep+'            </activity>', 1)
           if 'clinicflow1690.pages.dev' not in s:
               block='''        <intent-filter android:autoVerify="true">
                     <action android:name="android.intent.action.VIEW" />
