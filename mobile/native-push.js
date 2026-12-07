@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
@@ -36,6 +37,17 @@ if (Capacitor.isNativePlatform()) {
     if (typeof window.__clinicflowBack === "function") window.__clinicflowBack();
   });
   const platform = Capacitor.getPlatform();
+  window.__clinicflowBrowser = Browser;
+  App.addListener("appUrlOpen", ({ url }) => {
+    if (url && url.startsWith("com.shamsoft.clinicflow://login-callback")) {
+      window.dispatchEvent(new CustomEvent("clinicflow:oauth-callback", { detail: { url } }));
+      Browser.close().catch(() => {});
+    }
+  });
+  App.getLaunchUrl().then(result => {
+    const url = result?.url || "";
+    if (url.startsWith("com.shamsoft.clinicflow://login-callback")) window.dispatchEvent(new CustomEvent("clinicflow:oauth-callback", { detail: { url } }));
+  }).catch(() => {});
   window.__clinicflowBiometric = platform === "android" ? {
     async availability() { return await NativeBiometric.availability(); },
     async enabled() { return (await NativeBiometric.availability()).enabled === true; },
