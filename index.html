@@ -297,6 +297,54 @@ main>*{min-width:0;}
 .cf-dashboard>.cg{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);gap:12px}
 .cf-dashboard>.dash-calendar,.cf-dashboard>.dash-upcoming{grid-column:2}
 }
+/* Consistent premium UI for existing ClinicFlow modules. Role logic and data workflows remain untouched. */
+.sh .hd{gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sh .hd h1{font-size:clamp(22px,2.2vw,29px);font-weight:800}
+.sh .hd p{color:#718985;line-height:1.55}
+.sh .fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sh label{color:#355b55;font-weight:650;font-size:12px}
+.sh label input,.sh label select,.sh label textarea{margin-top:6px;min-height:42px;padding:10px 12px}
+.sh textarea{min-height:96px;resize:vertical}
+.sh .box h2{font-size:16px;font-weight:800;margin:0 0 13px}
+.sh .box h3{font-size:14px;font-weight:800;color:#25514a}
+.sh .row,.sh .rw{border-bottom:1px solid #edf3f1;padding:12px 2px;gap:10px}
+.sh .row:last-child,.sh .rw:last-child{border-bottom:0}
+.sh .row .gr{min-width:0}
+.sh .tag{padding:4px 9px;font-size:10px;font-weight:750}
+.sh .btn:not(.p):not(.d):not(.w){background:#f7fbfa;border-color:#dcebe7;color:#35635c}
+.sh .btn:hover{transform:translateY(-1px);filter:brightness(.99)}
+.sh .btn:focus-visible,.sh [data-v]:focus-visible,.sh [data-a]:focus-visible{outline:2px solid #168c83;outline-offset:2px}
+.sh table{width:100%;border-collapse:separate;border-spacing:0}
+.sh th{background:#edf7f5;color:#496c66;font-size:11px;font-weight:800;text-transform:none;padding:11px 12px;border-bottom:1px solid #deece8}
+.sh td{padding:11px 12px;border-bottom:1px solid #edf3f1;color:#35534e;font-size:12px;vertical-align:middle}
+.sh tr:last-child td{border-bottom:0}
+.sh tbody tr:hover td{background:#f8fcfb}
+.sh .box:has(table){overflow-x:auto}
+.sh .box input,.sh .box select,.sh .box textarea{max-width:100%}
+.sh .modal,.sh .pop,.sh .dlg,.sh .overlay .box{border:1px solid #dcece8;border-radius:18px;box-shadow:0 22px 65px rgba(13,65,60,.2)}
+.sh .empty{padding:24px 12px;color:#829590;text-align:center}
+.sh .cg{gap:14px}
+.sh .st{gap:12px}
+.sh .st .box span{color:#78908b;font-size:11px;font-weight:650}
+.sh .ib{gap:14px}
+.sh .ib .box{min-width:0}
+.sh .cv button{border-radius:11px;padding:11px;border:1px solid transparent}
+.sh .cv button.on,.sh .cv button:hover{background:#edf8f6;border-color:#d9eeea}
+.sh .thr{background:#f3f9f7;border-radius:13px;padding:12px}
+.sh .m{border-radius:13px;border:1px solid #e4efec}
+.sh .m.o{background:#e5f5f0;border-color:#d4ebe4}
+@media(max-width:820px){
+.sh .fm{grid-template-columns:minmax(0,1fr)}
+.sh .hd{align-items:flex-start}
+.sh .hd>div{min-width:0}
+.sh .box{padding:14px;border-radius:14px}
+.sh .row,.sh .rw{flex-wrap:wrap}
+.sh .row>.btn,.sh .rw>.btn{flex:0 0 auto}
+.sh .box:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sh table{min-width:620px}
+.sh .ib{grid-template-columns:minmax(0,1fr)}
+.sh .cv{max-height:260px;overflow:auto}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><meta name="theme-color" content="#0a7b8c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a7b8c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"></head><body><div class="sh" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K='clinicflow-v1:'+((location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'default'),T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
