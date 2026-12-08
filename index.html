@@ -345,6 +345,41 @@ main>*{min-width:0;}
 .sh .ib{grid-template-columns:minmax(0,1fr)}
 .sh .cv{max-height:260px;overflow:auto}
 }
+/* Final consistency pass across all existing authenticated ClinicFlow views */
+.sh .hd{display:flex;justify-content:space-between;align-items:center}
+.sh .hd h1{margin:0 0 5px}
+.sh .hd p{margin:0}
+.sh .rg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.9fr);gap:15px;align-items:start}
+.sh .rg>.box,.sh .ib>.box,.sh .cg>.box{min-width:0}
+.sh .fm{align-items:start}
+.sh .fm>label{display:block;min-width:0}
+.sh .fm input[type=file]{padding:9px}
+.sh input[type=checkbox],.sh input[type=radio]{accent-color:#138c83}
+.sh button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.sh .row>input,.sh .row>select{min-width:0}
+.sh .box>p.mut,.sh .mut{color:#7a918c}
+.sh .bd,.sh .tag{font-weight:750;letter-spacing:.01em}
+.sh .top .btn{min-height:36px}
+.sh .lg{display:flex;flex-wrap:wrap;gap:12px}
+.sh .lg span{display:inline-flex;align-items:center;gap:6px;color:#617d77;font-size:11px}
+.sh .lg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sh .box[hidden],.sh [hidden]{display:none!important}
+@media(max-width:820px){
+.sh .rg{grid-template-columns:minmax(0,1fr)}
+.sh .hd{gap:10px}
+.sh .hd>.btn,.sh .hd>button{flex-shrink:0}
+.sh .st{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sh .fm{gap:11px}
+.sh .row>input,.sh .row>select{flex:1 1 120px}
+.sh .box>div[style*="display:flex"]{max-width:100%}
+}
+@media(max-width:480px){
+.sh>main{padding-left:11px;padding-right:11px}
+.sh .st .box{padding:12px}
+.sh .st b{font-size:23px}
+.sh .btn{white-space:normal}
+.sh .hd h1{font-size:21px}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><meta name="theme-color" content="#0a7b8c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a7b8c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"></head><body><div class="sh" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K='clinicflow-v1:'+((location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'default'),T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
