@@ -292,6 +292,11 @@ main>*{min-width:0;}
 .dash-upcoming>.btn{margin-top:auto}
 @media(max-width:1050px){.cf-dashboard>.dash-calendar,.cf-dashboard>.dash-upcoming{grid-column:1}}
 @media(max-width:820px){.dash-calendar,.dash-upcoming{width:100%}.dash-day{font-size:13px}.dash-week{gap:3px}.dash-days{gap:4px}}
+/* Desktop dashboard two-column composition: charts left, calendar/upcoming right */
+@media(min-width:1051px){
+.cf-dashboard>.cg{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);gap:12px}
+.cf-dashboard>.dash-calendar,.cf-dashboard>.dash-upcoming{grid-column:2}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><meta name="theme-color" content="#0a7b8c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a7b8c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"></head><body><div class="sh" id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K='clinicflow-v1:'+((location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'default'),T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
