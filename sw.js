@@ -53,7 +53,7 @@ self.addEventListener("push", event => {
   } catch (_) {
     try { data = { body: event.data ? event.data.text() : "" }; } catch (_) {}
   }
-  const title = data.title || "ClinicFlow";
+  const title = data.title || "CLENQI";
   const options = {
     body: data.body || "You have a clinic notification.",
     icon: data.icon || "/icons/clinicflow-192.svg",
