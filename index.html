@@ -811,7 +811,7 @@ async function saveUserRights(id){
   if(error)return toast('Role update failed: '+error.message);
   u.role=role;
  }
- const{error}=await sb.from('clinic_user_permissions').upsert({clinic_id:AC(),user_id:id,permissions,updated_by:ME.id},{onConflict:'clinic_id,user_id'});
+ const{error}=await sb.from('clinic_user_permissions').upsert({clinic_id:AC(),user_id:id,permissions,updated_by:ME.id,updated_at:new Date().toISOString()},{onConflict:'clinic_id,user_id'});
  if(error)return toast('Permissions could not be saved: '+error.message);
  USER_RIGHTS[id]=permissions;render();toast('Role and permissions saved for '+fn(u)+'.');
 }
