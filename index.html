@@ -784,7 +784,7 @@ function userRightsPage(){
  if(!['admin','master'].includes(ME&&ME.role))return '<div class="box"><h2>Access restricted</h2><p class="mut">Only clinic administrators and Master can manage user rights.</p></div>';
  if(!AC())return '<div class="box"><h2>Select a clinic first</h2><p class="mut">Open a clinic from the Master console, then return to User Rights to manage its users.</p></div>';
  const users=(S.users||[]).filter(u=>u.role!=='master'&&u.clinic===AC());
- const roleOpts=ME.role==='master'?[['admin','Clinic Admin'],['doctor','Doctor'],['reception','Reception'],['pharmacy','Pharmacy']]:[['doctor','Doctor'],['reception','Reception'],['pharmacy','Pharmacy']];
+ const roleOpts=[['admin','Clinic Admin'],['doctor','Doctor'],['reception','Reception'],['pharmacy','Pharmacy']];
  return '<div class="hd"><div><h1>User Rights</h1><p>Manage roles and individual permissions for '+esc(S.clinic||'this clinic')+'.</p></div><span class="tag">'+users.length+' users</span></div>'+
  '<div class="box"><p class="mut">Select a user to expand their profile and permission controls. View, Create, Modify and Delete can be granted or revoked separately.</p>'+
  (users.map(u=>{
@@ -816,6 +816,24 @@ async function saveUserRights(id){
  USER_RIGHTS[id]=permissions;render();toast('Role and permissions saved for '+fn(u)+'.');
 }
 
+
+function actionPermission(action){
+ if(!action||!ME||ME.role==='admin'||ME.role==='master')return null;
+ let module=null;
+ if(['book','apedit','apeditclose','apcancel','apsave','done','recall'].includes(action))module='appointments';
+ else if(['rpaid','rcpt'].includes(action))module='reception';
+ else if(['adddoc','docoff','adddept','rmdept','rmdoc'].includes(action))module='doctors';
+ else if(action.startsWith('ph')||action.startsWith('rx'))module='pharmacy';
+ else if(['repx','repp'].includes(action))module='reports';
+ else if(['nadd','nperm','ntcancel','ntdel','ntest','ntsave','ntschedule','ntuse','announcements','annrefresh','annopen','broadcast'].includes(action))module='notifications';
+ else if(action.startsWith('tpl'))module='templates';
+ if(!module)return null;
+ const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel'];
+ const creates=['book','recall','adddoc','adddept','phadd','phissue','phin','phsup','nadd','ntschedule'];
+ const modifies=['apedit','apeditclose','apsave','done','rpaid','docoff','phadj','phchg','phedit','phsave','phret','ntsave'];
+ const verb=deletes.includes(action)?'delete':creates.includes(action)?'create':modifies.includes(action)?'modify':'view';
+ return [module,verb];
+}
 const V_={announcements(){return announcementsPage()},notify(){return npage()},'user-rights'(){return userRightsPage()}, 
 today(){const t=T(),ta=AP().filter(a=>a.date==t).sort((a,b)=>a.time>b.time?1:-1),c=s=>ta.filter(a=>a.status==s).length,rc=recalls(),all=AP().filter(a=>a.status!='ns'),mx=Math.max(1,...depts().map(d=>all.filter(a=>a.dept==d).length));
 return`<div class="hd"><div><h1>${hi()}${scoped()?', Dr. '+esc(cu()?.last||''):''}</h1><p>${scoped()?esc(cu()?.dept||'')+' · ':esc(S.clinic)+' · '}${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p></div>${scoped()?'':'<button class="btn p" data-v="appts">+ New appointment</button>'}</div>${scoped()&&!myDoc()?'<div class="box"><b>Your doctor profile isn’t linked yet.</b><br><span class="mut">Ask a clinic admin to check your account.</span></div>':''}
