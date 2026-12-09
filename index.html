@@ -33,6 +33,19 @@ nav button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 nav i{margin-left:auto;background:#25d366;color:#06240f;border-radius:9px;font:700 11px sans-serif;padding:2px 7px;font-style:normal}
 .lk{margin-top:auto}
+.cf-user-rights{border:1px solid var(--ln);border-radius:14px;margin:12px 0;background:var(--sf);overflow:hidden}
+.cf-user-rights summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+.cf-user-rights summary::-webkit-details-marker{display:none}
+.cf-user-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--gl);color:var(--gd);font-weight:800}
+.cf-user-summary{display:flex;flex:1;min-width:0;flex-direction:column}.cf-user-summary small{color:var(--mut);overflow-wrap:anywhere}
+.cf-user-detail{padding:16px;border-top:1px solid var(--ln)}
+.cf-rights-wrap{overflow-x:auto;margin:10px 0}
+.cf-rights-grid{width:100%;border-collapse:collapse;font-size:13px}
+.cf-rights-grid th,.cf-rights-grid td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:center}
+.cf-rights-grid th:first-child,.cf-rights-grid td:first-child{text-align:left;min-width:145px}
+.cf-rights-grid input{width:18px;height:18px;accent-color:var(--g);cursor:pointer}
+.cf-right-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+
 main{padding:32px 36px;max-width:1080px;width:100%}
 .hd{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .hd p{margin:4px 0 0;color:var(--mut)}
@@ -741,6 +754,67 @@ function ntsave(){const k=D.ntk;if(!NTYPE[k])return;let x=S.notify.find(t=>t.kin
 function npage(){if(!['admin','master'].includes(ME&&ME.role))return '<div class="empty">Admin + Master access only.</div>';const q=S.notify.filter(x=>x.kind==='schedule').sort((a,b)=>a.due-b.due),templates=Object.keys(NTYPE).map(k=>{const x=S.notify.find(t=>t.kind==='template'&&t.key===k)||{title:NTYPE[k][0],enabled:true};return '<div class="row"><div class="gr"><b>'+esc(k)+'</b><small>'+esc(x.title)+'</small></div><span class="tag">'+(x.enabled===false?'Off':'On')+'</span><button class="btn" data-a="ntuse" data-id="'+k+'">Edit</button><button class="btn" data-a="ntschedule" data-id="'+k+'">Schedule</button></div>'}).join(''),jobs=q.map(x=>'<div class="row"><div class="gr"><b>'+esc(x.title)+'</b><small>'+esc(new Date(x.due).toLocaleString())+' · '+esc(x.body)+'</small>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.link)+'</a>':'')+'</div><span class="tag">'+esc(x.state)+'</span>'+(x.state==='pending'?'<button class="btn" data-a="ntcancel" data-id="'+x.id+'">Cancel</button>':'')+'<button class="btn d" data-a="ntdel" data-id="'+x.id+'">Delete</button></div>').join('');
 return '<div class="hd"><div><h1>Push notifications</h1><p>Templates and scheduled notifications · Admin + Master</p></div><button class="btn p" data-a="nperm">'+(('Notification'in window&&Notification.permission==='granted')?'Enabled':'Enable device')+'</button><button class="btn" data-a="ntest">Test push</button></div><div class="box"><h2>Schedule</h2><p class="mut">Timed reminders currently trigger on this device while CLENQI is open. Background push setup is still required for delivery while closed.</p><div class="fm"><label>Title<input data-k="ntitle" value="'+esc(D.ntitle||'')+'"></label><label>Link<input data-k="nlink" value="'+esc(D.nlink||'/?view=today')+'"></label><label>Date<input type="date" data-k="ndate" value="'+esc(D.ndate||T())+'" min="'+T()+'"></label><label>Time<input type="time" data-k="ntime" value="'+esc(D.ntime||'09:00')+'"></label></div><label>Repeat<select data-k="nrepeat">'+opt([['once','Once'],['daily','Daily'],['weekly','Weekly']],D.nrepeat||'once')+'</select></label><label>Recipients<select data-k="ntarget">'+opt([['all','Admin, Reception & Doctors'],['reception','Admin + Reception'],['doctor','Admin + Doctors'],['admins','Admins only']],D.ntarget||'all')+'</select></label><label>Message<textarea data-k="nbody">'+esc(D.nbody||'')+'</textarea></label><button class="btn p" data-a="nadd">Schedule reminder</button></div><div class="box"><h2>Templates</h2>'+templates+'</div>'+(D.ntk?'<div class="box"><h2>Edit template: '+esc(D.ntk)+'</h2><label>Title<input data-k="nth" value="'+esc(D.nth||'')+'"></label><label>Enabled<select data-k="nte">'+opt([['true','Yes'],['false','No']],String(D.nte!==false))+'</select></label><label>Message<textarea data-k="ntb">'+esc(D.ntb||'')+'</textarea></label><button class="btn p" data-a="ntsave">Save template</button></div>':'')+'<div class="box"><h2>Scheduled reminders ('+q.length+')</h2>'+(jobs||'<div class="empty">No reminders scheduled.</div>')+'</div><div class="box"><h2>Recent notification events</h2>'+S.notify.filter(x=>x.kind==='event').slice(-10).reverse().map(x=>'<div class="row"><div class="gr"><b>'+esc(x.title)+'</b><small>'+esc(x.body)+' · '+new Date(x.at).toLocaleString()+'</small></div></div>').join('')+'</div>'}
 function ntick(){if(!ME)return;const now=Date.now();let c=false;if(['admin','master'].includes(ME.role)){S.notify.forEach(x=>{if(x.kind==='schedule'&&x.state==='pending'&&x.due<=now){nlocal(x.title,x.body,x.link);x.sentAt=now;if(x.repeat==='daily')x.due+=86400000;else if(x.repeat==='weekly')x.due+=604800000;else x.state='sent';c=true}})}S.appts.filter(a=>a.status==='booked').forEach(a=>{const at=new Date((a.date||T())+'T'+(a.time||'00:00')).getTime(),key='cf-remind-'+a.id;if(at>now&&at-now<=60*60000&&!localStorage.getItem(key)){const when=Math.max(now+3000,at-60*60000);if(window.__clinicflowPush?.schedule)window.__clinicflowPush.schedule(key,NTYPE.reminder[0],nf(NTYPE.reminder[1],a),when,'/').catch(()=>{});else nlocal(NTYPE.reminder[0],nf(NTYPE.reminder[1],a),'/?view=today');localStorage.setItem(key,'1')}});recalls().forEach(r=>{const key='cf-follow-'+r.p.id+'-'+r.due;if(!localStorage.getItem(key)){nlocal(NTYPE.followup[0],NTYPE.followup[1],'/?view=today');localStorage.setItem(key,'1')}});if(c){save();if(V==='notify')render()}}setInterval(ntick,30000);
+
+const RIGHT_MODULES=[['patients','Patients'],['appointments','Appointments'],['reception','Reception'],['doctors','Doctors & Departments'],['pharmacy','Pharmacy'],['reports','Reports'],['notifications','Notifications'],['templates','Message Templates'],['settings','Clinic Settings'],['users','User Management']];
+const RIGHT_ACTIONS=[['view','View'],['create','Create'],['modify','Modify'],['delete','Delete']];
+function defaultRights(role){
+ const all=role==='admin'||role==='master',out={};
+ RIGHT_MODULES.forEach(([m])=>out[m]={view:all,create:all,modify:all,delete:all});
+ if(role==='doctor'){out.patients.view=true;out.appointments.view=true;out.appointments.modify=true;out.doctors.view=true;out.notifications.view=true}
+ if(role==='reception'){['patients','appointments','reception'].forEach(m=>out[m]={view:true,create:true,modify:true,delete:false});out.doctors.view=true;out.notifications.view=true}
+ if(role==='pharmacy'){out.pharmacy={view:true,create:true,modify:true,delete:true};out.patients.view=true;out.notifications.view=true}
+ return out;
+}
+function rightsForUser(u){return USER_RIGHTS[u.id]||defaultRights(u.role)}
+function hasRight(module,action='view'){
+ if(!ME||ME.role==='admin'||ME.role==='master')return true;
+ const p=USER_RIGHTS[ME.id]||defaultRights(ME.role);
+ return !!(p&&p[module]&&p[module][action]===true);
+}
+async function loadUserRights(){
+ USER_RIGHTS={};
+ if(!sb||!AC())return;
+ try{
+  const{data,error}=await sb.from('clinic_user_permissions').select('user_id,permissions').eq('clinic_id',AC());
+  if(error)throw error;
+  (data||[]).forEach(x=>{USER_RIGHTS[x.user_id]=x.permissions||{}});
+ }catch(e){console.warn('User rights could not be loaded:',e.message)}
+}
+function userRightsPage(){
+ if(!['admin','master'].includes(ME&&ME.role))return '<div class="box"><h2>Access restricted</h2><p class="mut">Only clinic administrators and Master can manage user rights.</p></div>';
+ if(!AC())return '<div class="box"><h2>Select a clinic first</h2><p class="mut">Open a clinic from the Master console, then return to User Rights to manage its users.</p></div>';
+ const users=(S.users||[]).filter(u=>u.role!=='master');
+ const roleOpts=ME.role==='master'?[['admin','Clinic Admin'],['doctor','Doctor'],['reception','Reception'],['pharmacy','Pharmacy']]:[['doctor','Doctor'],['reception','Reception'],['pharmacy','Pharmacy']];
+ return '<div class="hd"><div><h1>User Rights</h1><p>Manage roles and individual permissions for '+esc(S.clinic||'this clinic')+'.</p></div><span class="tag">'+users.length+' users</span></div>'+
+ '<div class="box"><p class="mut">Select a user to expand their profile and permission controls. View, Create, Modify and Delete can be granted or revoked separately.</p>'+
+ (users.map(u=>{
+  const rights=rightsForUser(u),isSelf=u.id===ME.id,canRole=ME.role==='master'||u.role!=='admin';
+  return '<details class="cf-user-rights"><summary><span class="cf-user-avatar">'+esc((fn(u)||'U').trim().slice(0,1).toUpperCase())+'</span><span class="cf-user-summary"><b>'+esc(fn(u))+'</b><small>'+esc(u.email||'No email')+' · '+esc(u.role)+' · '+esc(u.status||'')+'</small></span><span class="tag">'+esc(u.dept||({admin:'Administrator',doctor:'Doctor',reception:'Reception',pharmacy:'Pharmacy'}[u.role]||u.role))+'</span></summary>'+
+  '<div class="cf-user-detail"><div class="fm"><label>Designation / Department<input value="'+esc(u.dept||'')+'" readonly></label><label>Phone<input value="'+esc(u.phone||'')+'" readonly></label><label>Email<input value="'+esc(u.email||'')+'" readonly></label><label>Licence / Registration<input value="'+esc(u.lic||'')+'" readonly></label><label>Account status<input value="'+esc(u.status||'')+'" readonly></label><label>Role<select data-user-role="'+esc(u.id)+'" '+(!canRole||isSelf?'disabled':'')+'>'+opt(roleOpts,u.role)+'</select></label></div>'+
+  '<h3>Access permissions</h3><div class="cf-rights-wrap"><table class="cf-rights-grid"><thead><tr><th>Module</th>'+RIGHT_ACTIONS.map(x=>'<th>'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+
+  RIGHT_MODULES.map(([mod,label])=>'<tr><td>'+label+'</td>'+RIGHT_ACTIONS.map(([act])=>'<td><input type="checkbox" data-right-user="'+esc(u.id)+'" data-right-module="'+mod+'" data-right-action="'+act+'" '+(rights&&rights[mod]&&rights[mod][act]?'checked':'')+' aria-label="'+label+' '+act+'"></td>').join('')+'</tr>').join('')+
+  '</tbody></table></div><div class="cf-right-actions"><button class="btn p" data-a="save-rights" data-id="'+esc(u.id)+'">Save role & permissions</button><span class="mut">Changes apply to this clinic only.</span></div></div></details>';
+ }).join('')||'<div class="empty">No clinic users found. Invite or approve a user first.</div>')+'</div>';
+}
+async function saveUserRights(id){
+ if(!['admin','master'].includes(ME&&ME.role)||!AC())return toast('Clinic administrator or Master access required.');
+ const u=(S.users||[]).find(x=>x.id===id);
+ if(!u||u.role==='master'||(u.clinic&&u.clinic!==AC()))return toast('This user does not belong to the selected clinic.');
+ const checks=Array.from(document.querySelectorAll('[data-right-user]')).filter(x=>x.dataset.rightUser===id),permissions={};
+ RIGHT_MODULES.forEach(([m])=>{permissions[m]={};RIGHT_ACTIONS.forEach(([a])=>{const el=checks.find(x=>x.dataset.rightModule===m&&x.dataset.rightAction===a);permissions[m][a]=!!(el&&el.checked)})});
+ const roleEl=Array.from(document.querySelectorAll('[data-user-role]')).find(x=>x.dataset.userRole===id);
+ const role=roleEl&&!roleEl.disabled?roleEl.value:u.role;
+ if(!['admin','doctor','reception','pharmacy'].includes(role)||(ME.role!=='master'&&role==='admin'))return toast('You cannot assign that role.');
+ if(role!==u.role){
+  const{error}=await sb.from('profiles').update({role}).eq('id',id).eq('clinic',AC());
+  if(error)return toast('Role update failed: '+error.message);
+  u.role=role;
+ }
+ const{error}=await sb.from('clinic_user_permissions').upsert({clinic_id:AC(),user_id:id,permissions,updated_by:ME.id},{onConflict:'clinic_id,user_id'});
+ if(error)return toast('Permissions could not be saved: '+error.message);
+ USER_RIGHTS[id]=permissions;render();toast('Role and permissions saved for '+fn(u)+'.');
+}
+
 const V_={announcements(){return announcementsPage()},notify(){return npage()},'user-rights'(){return userRightsPage()}, 
 today(){const t=T(),ta=AP().filter(a=>a.date==t).sort((a,b)=>a.time>b.time?1:-1),c=s=>ta.filter(a=>a.status==s).length,rc=recalls(),all=AP().filter(a=>a.status!='ns'),mx=Math.max(1,...depts().map(d=>all.filter(a=>a.dept==d).length));
 return`<div class="hd"><div><h1>${hi()}${scoped()?', Dr. '+esc(cu()?.last||''):''}</h1><p>${scoped()?esc(cu()?.dept||'')+' · ':esc(S.clinic)+' · '}${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p></div>${scoped()?'':'<button class="btn p" data-v="appts">+ New appointment</button>'}</div>${scoped()&&!myDoc()?'<div class="box"><b>Your doctor profile isn’t linked yet.</b><br><span class="mut">Ask a clinic admin to check your account.</span></div>':''}
