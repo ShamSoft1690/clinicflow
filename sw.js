@@ -1,4 +1,4 @@
-const CACHE = "clenqi-shell-v6";
+const CACHE = "clenqi-shell-v7";
 const SHELL = [
   "/", "/index.html", "/manifest.webmanifest",
   "/icons/clenqi-180.png", "/icons/clenqi-192.png", "/icons/clenqi-512.png",
@@ -15,7 +15,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith("clinicflow-shell-") && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith("clinicflow-shell-") || k.startsWith("clenqi-shell-")) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
