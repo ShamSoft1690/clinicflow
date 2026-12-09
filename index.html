@@ -760,9 +760,9 @@ const RIGHT_ACTIONS=[['view','View'],['create','Create'],['modify','Modify'],['d
 function defaultRights(role){
  const all=role==='admin'||role==='master',out={};
  RIGHT_MODULES.forEach(([m])=>out[m]={view:all,create:all,modify:all,delete:all});
- if(role==='doctor'){out.patients.view=true;out.appointments.view=true;out.appointments.modify=true;out.doctors.view=true;out.notifications.view=true}
- if(role==='reception'){['patients','appointments','reception'].forEach(m=>out[m]={view:true,create:true,modify:true,delete:false});out.doctors.view=true;out.notifications.view=true}
- if(role==='pharmacy'){out.pharmacy={view:true,create:true,modify:true,delete:true};out.patients.view=true;out.notifications.view=true}
+ if(role==='doctor'){out.patients.view=true;out.appointments.view=true;out.appointments.create=true;out.appointments.modify=true;out.doctors.view=true;out.notifications.view=true;out.settings.view=true}
+ if(role==='reception'){['patients','appointments','reception'].forEach(m=>out[m]={view:true,create:true,modify:true,delete:false});out.doctors.view=true;out.notifications.view=true;out.settings.view=true}
+ if(role==='pharmacy'){out.pharmacy={view:true,create:true,modify:true,delete:true};out.patients.view=true;out.notifications.view=true;out.settings.view=true}
  return out;
 }
 function rightsForUser(u){return USER_RIGHTS[u.id]||defaultRights(u.role)}
