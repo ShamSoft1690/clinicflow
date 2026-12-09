@@ -826,7 +826,8 @@ function actionPermission(action){
  else if(action.startsWith('ph')||action.startsWith('rx'))module='pharmacy';
  else if(['repx','repp'].includes(action))module='reports';
  else if(['nadd','nperm','ntcancel','ntdel','ntest','ntsave','ntschedule','ntuse','announcements','annrefresh','annopen','broadcast'].includes(action))module='notifications';
- else if(action.startsWith('tpl'))module='templates';\n else if(action==='save-rights')module='users';
+ else if(action.startsWith('tpl'))module='templates';
+ else if(action==='save-rights')module='users';
  if(!module)return null;
  const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel'];
  const creates=['book','recall','adddoc','adddept','phadd','phissue','phin','phsup','nadd','ntschedule'];
