@@ -1,9 +1,9 @@
 name: ClinicFlow HTML syntax check
 on:
   pull_request:
-    branches: [main]
+    branches: [main, mobile-v1]
   push:
-    branches: [main]
+    branches: [main, mobile-v1, fix/master-navigation-user-rights]
 jobs:
   inline-js:
     runs-on: ubuntu-latest
