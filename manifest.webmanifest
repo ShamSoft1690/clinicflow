@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "ClinicFlow - Clinic Management",
-  "short_name": "ClinicFlow",
+  "name": "CLENQI - Clinic & Pharmacy Management",
+  "short_name": "CLENQI",
   "description": "Clinic appointments, patients and daily clinic workflows.",
   "start_url": "/",
   "scope": "/",
