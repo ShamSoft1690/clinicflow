@@ -1,6 +1,6 @@
 # CLENQI — Option 03: Modular Care Matrix
 
-Recreated as a fresh vector asset set using the repository reference board:
+Implemented from the supplied original SVG asset set in this branch, preserving the provided vector paths and color variants. Reference board:
 https://github.com/ShamSoft1690/Clinicflow-screenshots/blob/main/3.jpg
 
 The four-part mark follows the reference silhouette and diagonal modular arrangement. Colors:
