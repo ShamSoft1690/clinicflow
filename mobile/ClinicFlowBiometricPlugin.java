@@ -108,7 +108,7 @@ public class ClinicFlowBiometricPlugin extends Plugin {
                 @Override public void onAuthenticationFailed() { }
             });
             BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Unlock ClinicFlow")
+                .setTitle("Unlock CLENQI")
                 .setSubtitle("Verify your identity to continue")
                 .setNegativeButtonText("Cancel")
                 .setAllowedAuthenticators(AUTHENTICATORS)

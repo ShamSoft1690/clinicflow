@@ -1,4 +1,4 @@
-name: ClinicFlow iOS Simulator Build
+name: CLENQI iOS Simulator Build
 on:
   push:
     branches: [mobile-v1]
@@ -36,7 +36,7 @@ jobs:
             npx cap add ios
           fi
           npx cap sync ios
-      - name: Register ClinicFlow custom invitation URL scheme
+      - name: Register CLENQI custom invitation URL scheme
         run: |
           python - <<'PY'
           import plistlib
@@ -47,7 +47,7 @@ jobs:
           if not any('clinicflow' in x.get('CFBundleURLSchemes',[]) for x in urls):
               urls.append({'CFBundleURLName':'com.shamsoft.clinicflow','CFBundleURLSchemes':['clinicflow']})
           p.write_bytes(plistlib.dumps(data))
-          print('ClinicFlow custom URL scheme registered for iOS simulator.')
+          print('CLENQI custom URL scheme registered for iOS simulator.')
           PY
       - name: Build unsigned iOS Simulator app
         run: |
@@ -65,10 +65,10 @@ jobs:
           set -euo pipefail
           APP_PATH="build/ios-derived/Build/Products/Debug-iphonesimulator/App.app"
           test -d "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "ClinicFlow-iOS-Simulator-1.0.2.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "CLENQI-iOS-Simulator-1.0.2.zip"
       - name: Upload iOS Simulator app
         uses: actions/upload-artifact@v4
         with:
-          name: clinicflow-ios-simulator-v1.0.2
-          path: ClinicFlow-iOS-Simulator-1.0.2.zip
+          name: clenqi-ios-simulator-v1.0.2
+          path: CLENQI-iOS-Simulator-1.0.2.zip
           retention-days: 14

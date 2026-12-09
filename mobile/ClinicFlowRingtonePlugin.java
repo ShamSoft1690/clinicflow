@@ -29,7 +29,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
         Uri current = getSavedUri();
         Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose ClinicFlow notification sound");
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose CLENQI notification sound");
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
         if (current != null) intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current);
@@ -72,7 +72,7 @@ public class ClinicFlowRingtonePlugin extends Plugin {
             return;
         }
         String id = call.getString("channelId", "clinicflow-notices");
-        String name = call.getString("name", "ClinicFlow notifications");
+        String name = call.getString("name", "CLENQI notifications");
         String sound = call.getString("soundUri", "");
         NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
         Uri uri = sound == null || sound.isEmpty() ? getSavedUri() : Uri.parse(sound);

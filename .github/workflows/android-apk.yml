@@ -1,4 +1,4 @@
-name: ClinicFlow Android signed release APK
+name: CLENQI Android signed release APK
 on:
   push:
     branches: [mobile-v1]
@@ -50,7 +50,7 @@ jobs:
         run: npm run prepare:web
       - name: Generate Android wrapper
         run: npx cap add android
-      - name: Install ClinicFlow native ringtone picker
+      - name: Install CLENQI native ringtone picker
         run: |
           set -euo pipefail
           PKG=android/app/src/main/java/com/shamsoft/clinicflow
@@ -143,7 +143,7 @@ jobs:
           app.write_text(a)
           print(f'Signed release version {vn} (versionCode {vc}) configured.')
           PY
-      - name: Apply ClinicFlow Android notification and launcher branding
+      - name: Apply CLENQI Android notification and launcher branding
         run: |
           set -euo pipefail
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
@@ -185,9 +185,9 @@ jobs:
           if 'com.google.firebase.messaging.default_notification_icon' not in m:
               m=re.sub(r'(</application>)', '        '+meta+'\n    \\1', m, count=1)
           manifest.write_text(m)
-          print('ClinicFlow adaptive launcher icon and monochrome notification icon configured.')
+          print('CLENQI adaptive launcher icon and monochrome notification icon configured.')
           PY
-      - name: Configure ClinicFlow invitation app links
+      - name: Configure CLENQI invitation app links
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -223,7 +223,7 @@ jobs:
               if '</activity>' not in s: raise SystemExit('Main activity not found in AndroidManifest.xml')
               s=s.replace('</activity>',block+'            </activity>',1)
               p.write_text(s)
-          print('ClinicFlow HTTPS and custom-scheme invitation intents configured.')
+          print('CLENQI HTTPS and custom-scheme invitation intents configured.')
           PY
       - name: Keep Android status and navigation bars visible
         run: |
@@ -264,7 +264,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: clinicflow-android-release-${{ github.run_number }}
+          name: clenqi-android-release-${{ github.run_number }}
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
       - name: Publish or replace permanent GitHub APK download
@@ -274,15 +274,16 @@ jobs:
           set -euo pipefail
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
+          cp "$APK" CLENQI.apk
           cp "$APK" ClinicFlow.apk
           if ! gh release view android-latest >/dev/null 2>&1; then
-            gh release create android-latest ClinicFlow.apk \
-              --title "ClinicFlow Android - Latest" \
-              --notes "Permanent ClinicFlow Android APK download. This asset is automatically replaced after each successful Android build. Build commit: $GITHUB_SHA" \
+            gh release create android-latest CLENQI.apk ClinicFlow.apk \
+              --title "CLENQI Android - Latest" \
+              --notes "Permanent CLENQI Android APK download. CLENQI.apk is the current download. The legacy ClinicFlow.apk link is retained for compatibility. Both assets are automatically replaced after each successful Android build. Build commit: $GITHUB_SHA" \
               --target "$GITHUB_SHA"
           else
-            gh release upload android-latest ClinicFlow.apk --clobber
+            gh release upload android-latest CLENQI.apk ClinicFlow.apk --clobber
             gh release edit android-latest \
-              --notes "Permanent ClinicFlow Android APK download. This asset is automatically replaced after each successful Android build. Latest build commit: $GITHUB_SHA"
+              --notes "Permanent CLENQI Android APK download. CLENQI.apk is the current download. The legacy ClinicFlow.apk link is retained for compatibility. Both assets are automatically replaced after each successful Android build. Latest build commit: $GITHUB_SHA"
           fi
-          echo "Stable APK URL: https://github.com/ShamSoft1690/clinicflow/releases/download/android-latest/ClinicFlow.apk"
+          echo "Stable APK URL: https://github.com/ShamSoft1690/clinicflow/releases/download/android-latest/CLENQI.apk"

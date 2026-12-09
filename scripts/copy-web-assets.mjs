@@ -17,4 +17,4 @@ const anchor = '<script defer src="/tenant-onboarding.js"></script>';
 if (!html.includes(anchor)) throw new Error("Tenant onboarding script anchor not found in index.html");
 await writeFile("www/index.html", html.replace(anchor, anchor + '<script defer src="/master-clinic-scope.js"></script>'));
 await writeFile("www/.nojekyll", "");
-console.log("ClinicFlow web bundle copied to www/");
+console.log("CLENQI web bundle copied to www/");

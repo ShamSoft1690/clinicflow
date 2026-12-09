@@ -1,4 +1,4 @@
-/* ClinicFlow Master: show only accounts assigned to the clinic currently opened. */
+/* CLENQI Master: show only accounts assigned to the clinic currently opened. */
 (() => {
   const originalLoadUsers = loadU;
   let scopedClinicId = '';
