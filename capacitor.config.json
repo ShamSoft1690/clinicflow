@@ -4,9 +4,10 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://clinicflow1690.pages.dev",
+    "url": "https://clenqi.pages.dev",
     "cleartext": false,
     "allowNavigation": [
+      "clenqi.pages.dev",
       "clinicflow1690.pages.dev",
       "*.supabase.co",
       "accounts.google.com",
