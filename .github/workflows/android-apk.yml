@@ -187,6 +187,8 @@ jobs:
           manifest.write_text(m)
           print('CLENQI adaptive launcher icon and monochrome notification icon configured.')
           PY
+      - name: Apply the new CLENQI Android launcher icon
+        run: node scripts/generate-android-icons.mjs
       - name: Configure CLENQI invitation app links
         run: |
           python - <<'PY'

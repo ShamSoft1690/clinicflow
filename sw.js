@@ -1,7 +1,8 @@
-const CACHE = "clinicflow-shell-v3";
+const CACHE = "clinicflow-shell-v4";
 const SHELL = [
   "/", "/index.html", "/manifest.webmanifest",
-  "/icons/clinicflow-192.svg", "/icons/clinicflow-512.svg",
+  "/icons/clenqi-180.png", "/icons/clenqi-192.png", "/icons/clenqi-512.png",
+  "/branding/clenqi-icon.png", "/branding/clenqi-logo.png",
   "/supabase.js", "/native-push.js"
 ];
 self.addEventListener("install", event => {
@@ -56,8 +57,8 @@ self.addEventListener("push", event => {
   const title = data.title || "CLENQI";
   const options = {
     body: data.body || "You have a clinic notification.",
-    icon: data.icon || "/icons/clinicflow-192.svg",
-    badge: data.badge || "/icons/clinicflow-192.svg",
+    icon: data.icon || "/icons/clenqi-192.png",
+    badge: data.badge || "/icons/clenqi-192.png",
     data: { url: data.url || data.link || "/" },
     tag: data.tag || "clinicflow-notification"
   };
