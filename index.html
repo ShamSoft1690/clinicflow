@@ -820,18 +820,20 @@ async function saveUserRights(id){
 function actionPermission(action){
  if(!action||!ME||ME.role==='master')return null;
  let module=null;
- if(['book','apedit','apeditclose','apcancel','apsave','done','recall'].includes(action))module='appointments';
+ if(['book','apedit','apeditclose','apcancel','apsave','done'].includes(action))module='appointments';
+ else if(['open','msg','rwa','recall'].includes(action))module='patients';
  else if(['rpaid','rcpt'].includes(action))module='reception';
  else if(['adddoc','docoff','adddept','rmdept','rmdoc'].includes(action))module='doctors';
  else if(action.startsWith('ph')||action.startsWith('rx'))module='pharmacy';
  else if(['repx','repp'].includes(action))module='reports';
  else if(['nadd','nperm','ntcancel','ntdel','ntest','ntsave','ntschedule','ntuse','announcements','annrefresh','annopen','broadcast'].includes(action))module='notifications';
+ else if(['apr','rej','mka','frzu','delu','save-rights'].includes(action))module='users';
  else if(action.startsWith('tpl'))module='templates';
- else if(action==='save-rights')module='users';
+ 
  if(!module)return null;
- const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel'];
- const creates=['book','recall','adddoc','adddept','phadd','phissue','phin','phsup','nadd','ntschedule'];
- const modifies=['apedit','apeditclose','apsave','done','rpaid','docoff','phadj','phchg','phedit','phsave','phret','ntsave','save-rights'];
+ const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel','delu'];
+ const creates=['book','adddoc','adddept','phadd','phissue','phin','phsup','nadd','ntschedule','broadcast'];
+ const modifies=['apedit','apeditclose','apsave','done','rpaid','docoff','phadj','phchg','phedit','phsave','phret','ntsave','save-rights','msg','rwa','apr','rej','mka','frzu','nperm','ntest'];
  const verb=deletes.includes(action)?'delete':creates.includes(action)?'create':modifies.includes(action)?'modify':'view';
  return [module,verb];
 }
