@@ -3,9 +3,9 @@ import sharp from "sharp";
 
 const root = "android/app/src/main/res";
 const assets = {
-  legacy: "brand-assets/android-adaptive.png",
-  foreground: "brand-assets/android-transparent.png",
-  monochrome: "brand-assets/android-monochrome.png"
+  legacy: "branding/clenqi-option-3/svg/clenqi-icon-tile.svg",
+  foreground: "branding/clenqi-option-3/svg/android-foreground.svg",
+  monochrome: "branding/clenqi-option-3/svg/android-monochrome.svg"
 };
 const densities = { mdpi:48, hdpi:72, xhdpi:96, xxhdpi:144, xxxhdpi:192 };
 

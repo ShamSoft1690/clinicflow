@@ -2,18 +2,19 @@
 <html lang="en"><head><meta charset="utf-8">
 <!-- CLENQI: Cloudflare Pages deployment --><title>CLENQI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a7b8c">
+<meta name="theme-color" content="#0F3D34">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="CLENQI">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/clenqi-192.png?v=20261209">
+<link rel="icon" type="image/svg+xml" href="/icons/clenqi-favicon.svg?v=20261209">
+<link rel="alternate icon" type="image/png" sizes="192x192" href="/icons/clenqi-192.png?v=20261209">
 <link rel="shortcut icon" type="image/png" href="/icons/clenqi-192.png?v=20261209">
 <meta property="og:image" content="/branding/clenqi-logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/clenqi-180.png?v=20261209">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#fff;--sf:#fff;--tn:#f5f8fa;--ink:#13212e;--mut:#66778a;--ln:#e6ebf0;--g:#0a7b8c;--gd:#086778;--gl:#e7f4f6;--bo:#e2f5ea;--bad:#c0392b;--warn:#b45309;--sh:0 1px 2px rgba(19,33,46,.04),0 10px 28px -14px rgba(19,33,46,.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff;--sf:#fff;--tn:#f5f8fa;--ink:#13212e;--mut:#66778a;--ln:#e6ebf0;--g:#0F3D34;--gd:#165B5B;--gl:#D8ECE5;--bo:#e2f5ea;--bad:#c0392b;--warn:#b45309;--sh:0 1px 2px rgba(19,33,46,.04),0 10px 28px -14px rgba(19,33,46,.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
@@ -110,7 +111,7 @@ body{font-family:'Inter','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',
 input,select,textarea{border-radius:11px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:var(--ring);outline:0}
 .btn{border-radius:11px;letter-spacing:.005em}.btn:active{transform:translateY(1px)}
-.btn.p{background:linear-gradient(180deg,#0c8ba0,var(--g))}
+.btn.p{background:linear-gradient(180deg,#165B5B,var(--g))}
 h1{letter-spacing:-.03em}
 .ac{background:#fff;border:1px solid var(--ln);border-radius:22px;padding:30px 28px;box-shadow:0 30px 70px -30px rgba(19,33,46,.28)}
 .rt{width:100%;border-collapse:collapse;font-size:13px}.rt th,.rt td{padding:10px 10px;text-align:right;border-top:1px solid var(--ln);white-space:nowrap}.rt th:first-child,.rt td:first-child{text-align:left}.rt th{color:var(--mut);font-weight:600;border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.rt tbody tr:hover{background:var(--tn)}
@@ -286,10 +287,10 @@ body.pa4 .rxs{box-shadow:none;zoom:1;width:210mm;min-height:297mm}}
   .cf-mobile-back:active{transform:scale(.98);background:var(--gl)}
 }
 
-.cf-install-fab{position:fixed;right:18px;bottom:24px;z-index:9000;border:0;border-radius:999px;padding:12px 18px;background:#0a7b8c;color:#fff;font:700 13px system-ui;box-shadow:0 8px 26px rgba(0,0,0,.22);cursor:pointer}
+.cf-install-fab{position:fixed;right:18px;bottom:24px;z-index:9000;border:0;border-radius:999px;padding:12px 18px;background:#0F3D34;color:#fff;font:700 13px system-ui;box-shadow:0 8px 26px rgba(0,0,0,.22);cursor:pointer}
 .cf-install-modal{position:fixed;inset:0;z-index:10000;background:rgba(8,20,30,.58);display:grid;place-items:center;padding:18px}
 .cf-install-card{width:min(440px,100%);background:var(--sf,#fff);color:var(--ink,#13212e);border:1px solid var(--ln,#e6ebf0);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
-.cf-install-card h2{font-size:20px;margin:0 0 8px}.cf-install-card p{color:var(--mut,#66778a);font-size:13px;margin:0 0 16px}.cf-install-actions{display:grid;gap:10px}.cf-install-actions a,.cf-install-actions button{display:block;text-align:center;text-decoration:none;padding:12px 14px;border-radius:11px;border:1px solid var(--ln,#e6ebf0);font:700 13px system-ui;cursor:pointer;background:var(--sf,#fff);color:var(--ink,#13212e)}.cf-install-actions .primary{background:#0a7b8c;color:#fff;border-color:#0a7b8c}.cf-install-close{margin-top:12px;width:100%;padding:10px;border:0;background:transparent;color:var(--mut,#66778a);cursor:pointer}
+.cf-install-card h2{font-size:20px;margin:0 0 8px}.cf-install-card p{color:var(--mut,#66778a);font-size:13px;margin:0 0 16px}.cf-install-actions{display:grid;gap:10px}.cf-install-actions a,.cf-install-actions button{display:block;text-align:center;text-decoration:none;padding:12px 14px;border-radius:11px;border:1px solid var(--ln,#e6ebf0);font:700 13px system-ui;cursor:pointer;background:var(--sf,#fff);color:var(--ink,#13212e)}.cf-install-actions .primary{background:#0F3D34;color:#fff;border-color:#0F3D34}.cf-install-close{margin-top:12px;width:100%;padding:10px;border:0;background:transparent;color:var(--mut,#66778a);cursor:pointer}
 @media(max-width:820px){.cf-install-fab{right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:11px 15px}}
 html.cf-no-install #cf-install-fab,html.cf-no-install [data-a="installapp"],html.cf-no-install [data-cf-install-section]{display:none!important}
 
@@ -316,7 +317,7 @@ html.cf-no-install #cf-install-fab,html.cf-no-install [data-a="installapp"],html
   main{width:100%;max-width:100%;min-width:0}
   .cg{grid-template-columns:minmax(0,1fr)!important}
 }
-</style><script src="/supabase.js"></script><meta name="theme-color" content="#0a7b8c"></head><body><div class="sh" id="app"></div><button id="cf-install-fab" class="cf-install-fab" type="button" data-a="installapp" aria-label="Install CLENQI">＋ Install App</button><script>(()=>{const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());let standalone=false;try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}if(native||standalone)document.documentElement.classList.add('cf-no-install')})();</script>
+</style><script src="/supabase.js"></script><meta name="theme-color" content="#0F3D34"></head><body><div class="sh" id="app"></div><button id="cf-install-fab" class="cf-install-fab" type="button" data-a="installapp" aria-label="Install CLENQI">＋ Install App</button><script>(()=>{const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());let standalone=false;try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}if(native||standalone)document.documentElement.classList.add('cf-no-install')})();</script>
 <script>
 const $=s=>document.querySelector(s),routeTenant=(location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'',savedTenant=(()=>{try{return localStorage.getItem('cf_join_clinic')||''}catch(e){return''}})();let K='clinicflow-v1:'+(routeTenant||savedTenant||'default');const T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
