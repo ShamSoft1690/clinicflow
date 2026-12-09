@@ -827,13 +827,14 @@ function actionPermission(action){
  else if(action.startsWith('ph')||action.startsWith('rx'))module='pharmacy';
  else if(['repx','repp'].includes(action))module='reports';
  else if(['nadd','nperm','ntcancel','ntdel','ntest','ntsave','ntschedule','ntuse','announcements','annrefresh','annopen','broadcast'].includes(action))module='notifications';
- else if(['apr','rej','mka','frzu','delu','save-rights'].includes(action))module='users';
+ else if(['apr','rej','mka','frzu','delu','save-rights','licchk','licok','licbad'].includes(action))module='users';
+ else if(['mode','rmlogo','rmloginbg','import','reset','wipe','export','audit'].includes(action))module='settings';
  else if(action.startsWith('tpl'))module='templates';
  
  if(!module)return null;
- const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel','delu'];
+ const deletes=['apcancel','rmdept','rmdoc','phcancel','phrm','ntdel','delu','wipe'];
  const creates=['book','adddoc','adddept','phadd','phissue','phin','phsup','nadd','ntschedule','broadcast'];
- const modifies=['apedit','apeditclose','apsave','done','rpaid','docoff','phadj','phchg','phedit','phsave','phret','ntsave','save-rights','msg','rwa','apr','rej','mka','frzu','nperm','ntest'];
+ const modifies=['apedit','apeditclose','apsave','done','rpaid','docoff','phadj','phchg','phedit','phsave','phret','ntsave','save-rights','msg','rwa','apr','rej','mka','frzu','nperm','ntest','licchk','licok','licbad','mode','rmlogo','rmloginbg','import','reset'];
  const verb=deletes.includes(action)?'delete':creates.includes(action)?'create':modifies.includes(action)?'modify':'view';
  return [module,verb];
 }
