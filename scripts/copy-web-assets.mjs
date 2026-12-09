@@ -16,6 +16,7 @@ await copyFile("index.html", "www/index.html");
 await copyFile("manifest.webmanifest", "www/manifest.webmanifest");
 await copyFile("sw.js", "www/sw.js");
 await copyFile("branding/clenqi-logo.png", "www/branding/clenqi-logo.png");
+await copyFile("icons/clenqi-favicon.svg", "www/icons/clenqi-favicon.svg");
 await copyFile("branding/clenqi-icon.png", "www/branding/clenqi-icon.png");
 for (const size of [180, 192, 512]) await copyFile(`branding/clenqi-${size}.png`, `www/icons/clenqi-${size}.png`);
 await build({ entryPoints: ["mobile/supabase-global.js"], bundle: true, format: "iife", platform: "browser", target: "es2020", outfile: "www/supabase.js" });
