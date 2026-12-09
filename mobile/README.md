@@ -1,4 +1,4 @@
-# ClinicFlow Mobile V1 + Notifications
+# CLENQI Mobile V1 + Notifications
 
 This branch keeps production `main` unchanged. Android builds use Capacitor and the app bundle mirrors the web app.
 
