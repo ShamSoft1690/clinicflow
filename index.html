@@ -1033,6 +1033,7 @@ case'wipe':if(!D.w){D.w=1;return toast('Tap again to clear all patients, appoint
 case'reset':{const us=S.users,m=S.cfg.master,lg=S.cfg.logo,br=S.cfg.brand,bg=S.cfg.loginBg;S=seed();S.users=us;S.cfg.master=m;S.cfg.logo=lg;S.cfg.brand=br;S.cfg.loginBg=bg;D={};sel=null;break}}
 if(sb&&['apr','rej','mka'].includes(d.a)){const u=S.users.find(x=>x.id==id);if(u)sb.from('profiles').update({status:u.status,role:u.role}).eq('id',id).then(r=>{if(r.error)toast('Couldn’t update that account.')})}
 save();render()});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-user-role]');if(!el)return;const id=el.dataset.userRole,base=defaultRights(el.value);document.querySelectorAll('[data-right-user]').forEach(c=>{if(c.dataset.rightUser===id)c.checked=!!(base[c.dataset.rightModule]&&base[c.dataset.rightModule][c.dataset.rightAction])})});
 document.addEventListener('keydown',e=>{
 if(e.key==='Escape'&&(RC||D.rxp||D.prc)){RC=null;D.rxp=null;D.prc=null;render();return}
 if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
