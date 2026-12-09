@@ -1,0 +1,41 @@
+name: CLENQI branding validation
+
+on:
+  push:
+    branches:
+      - branding/clenqi-option-3-assets
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-branding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build web assets
+        run: npm run prepare:web
+      - name: Generate Android launcher assets
+        run: node scripts/generate-android-icons.mjs
+      - name: Verify generated CLENQI assets
+        run: |
+          set -euo pipefail
+          test -s branding/clenqi-logo.png
+          test -s branding/clenqi-icon.png
+          test -s branding/clenqi-180.png
+          test -s branding/clenqi-192.png
+          test -s branding/clenqi-512.png
+          test -s www/icons/clenqi-favicon.svg
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml
+          test -s android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png
+          echo "CLENQI web and Android branding assets generated successfully."
