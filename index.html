@@ -330,6 +330,13 @@ html.cf-no-install #cf-install-fab,html.cf-no-install [data-a="installapp"],html
   main{width:100%;max-width:100%;min-width:0}
   .cg{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* CLENQI desktop navigation: keep the sidebar pinned while the main page scrolls. */
+@media(min-width:821px){
+  #app.sh{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;align-items:start}
+  #app.sh>nav{position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:0!important;bottom:0!important;width:248px!important;height:100dvh!important;max-height:100dvh!important;align-self:stretch!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:50}
+  #app.sh>main{grid-column:2!important;min-width:0!important;width:100%!important;margin:0!important}
+}
 </style><script src="/supabase.js"></script><meta name="theme-color" content="#0F3D34"></head><body><div class="sh" id="app"></div><button id="cf-install-fab" class="cf-install-fab" type="button" data-a="installapp" aria-label="Install CLENQI">＋ Install App</button><script>(()=>{const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());let standalone=false;try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}if(native||standalone)document.documentElement.classList.add('cf-no-install')})();</script>
 <script>
 const $=s=>document.querySelector(s),routeTenant=(location.pathname.match(/^\/c\/([a-z0-9-]+)/i)||[])[1]||'',savedTenant=(()=>{try{return localStorage.getItem('cf_join_clinic')||''}catch(e){return''}})();let K='clinicflow-v1:'+(routeTenant||savedTenant||'default');const T=()=>new Date().toLocaleDateString('en-CA'),addD=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
