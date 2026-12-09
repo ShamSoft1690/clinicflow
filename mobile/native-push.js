@@ -21,7 +21,7 @@ async function prepareSoundChannel() {
     selectedChannel = saved || ("clinicflow-sound-" + hash(selectedSound || "default"));
     await NativeRingtone.createChannel({
       channelId: selectedChannel,
-      name: "ClinicFlow notifications",
+      name: "CLENQI notifications",
       soundUri: selectedSound
     });
   } catch (error) {
@@ -32,7 +32,7 @@ async function prepareSoundChannel() {
 }
 
 if (Capacitor.isNativePlatform()) {
-  // Keep Android Back inside ClinicFlow; the web app decides the previous screen.
+  // Keep Android Back inside CLENQI; the web app decides the previous screen.
   App.addListener("backButton", () => {
     if (typeof window.__clinicflowBack === "function") window.__clinicflowBack();
   });
@@ -74,7 +74,7 @@ if (Capacitor.isNativePlatform()) {
       selectedChannel = "clinicflow-sound-" + hash(selectedSound || "default");
       localStorage.setItem(SOUND_KEY, selectedSound);
       localStorage.setItem(CHANNEL_KEY, selectedChannel);
-      await NativeRingtone.createChannel({ channelId: selectedChannel, name: "ClinicFlow notifications", soundUri: selectedSound });
+      await NativeRingtone.createChannel({ channelId: selectedChannel, name: "CLENQI notifications", soundUri: selectedSound });
       return { ...result, channelId: selectedChannel };
     },
     async soundSettings() {
