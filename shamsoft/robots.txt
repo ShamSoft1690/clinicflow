@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shamsoft.pages.dev/sitemap.xml
