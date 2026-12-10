@@ -1,0 +1,27 @@
+# ShamSoft
+
+> ShamSoft is an independent digital studio founded by Ehtisham Ul Haq. It builds software products, websites, web applications, Android applications, SaaS platforms, business management systems, e-commerce experiences, integrations and cloud/database solutions.
+
+## Official website
+- https://shamsoft.pages.dev/
+
+## Main pages
+- https://shamsoft.pages.dev/about — Company background and founder.
+- https://shamsoft.pages.dev/services — Software and digital services.
+- https://shamsoft.pages.dev/portfolio — Selected work and project descriptions.
+- https://shamsoft.pages.dev/contact — Project enquiries and contact details.
+
+## Products
+- CLENQI — Clinic management SaaS: https://clenqi.pages.dev/
+
+## Official profiles
+- GitHub: https://github.com/ShamSoft1690
+
+## Contact
+- WhatsApp: https://wa.me/923096043029
+
+## Important context
+The portfolio includes a mix of independent products, client work, operational projects and creative projects. Not every listed project is a ShamSoft-owned product. CLENQI is identified as a flagship ShamSoft product.
+
+## Topics
+Software development, web application development, Android application development, SaaS development, business management software, e-commerce development, cloud hosting, database solutions, digital design.
