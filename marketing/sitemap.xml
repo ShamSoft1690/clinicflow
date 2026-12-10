@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://clenqi-website.pages.dev/</loc></url>
-<url><loc>https://clenqi-website.pages.dev/features.html</loc></url>
-<url><loc>https://clenqi-website.pages.dev/about.html</loc></url>
-<url><loc>https://clenqi-website.pages.dev/privacy.html</loc></url>
-<url><loc>https://clenqi-website.pages.dev/terms.html</loc></url>
-<url><loc>https://clenqi-website.pages.dev/portfolio.html</loc></url>
+<url><loc>https://clenqi-website.pages.dev/features</loc></url>
+<url><loc>https://clenqi-website.pages.dev/about</loc></url>
+<url><loc>https://clenqi-website.pages.dev/portfolio</loc></url>
+<url><loc>https://clenqi-website.pages.dev/privacy</loc></url>
+<url><loc>https://clenqi-website.pages.dev/terms</loc></url>
 </urlset>
