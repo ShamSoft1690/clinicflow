@@ -1,1 +1,2 @@
-ShamSoft website deployment trigger.
+ShamSoft website deployment verification.
+Sitemap and crawler directives included.
