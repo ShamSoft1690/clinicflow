@@ -695,7 +695,6 @@ async function loadAnnouncements(force=false){
   if(rr.error&&rr.error.code!=='42P01')throw rr.error;
   ANN_READ=new Set((rr.data||[]).filter(x=>x.read_at).map(x=>x.announcement_id));
   ANN_LAST=Date.now();
-  if(V==='announcements')await markAnnouncementsRead();
  }catch(e){console.warn('Announcement inbox load failed:',e);ANN_LAST=Date.now()-45000}
  finally{ANN_LOADING=false}
 }
@@ -710,6 +709,13 @@ async function markAnnouncementsRead(){
  }
  const eventIds=S.notify.filter(x=>x.kind==='event').map(x=>x.id);
  try{localStorage.setItem(announcementReadKey(),JSON.stringify([...new Set([...announcementEventReads(),...eventIds])]))}catch(e){}
+}
+async function openAnnouncements(){
+ V='announcements';cfViewStack=[];render();
+ if(ANN_LOADING)await new Promise(resolve=>{const wait=()=>ANN_LOADING?setTimeout(wait,40):resolve();wait()});
+ else await loadAnnouncements(true);
+ await markAnnouncementsRead();
+ if(ME&&V==='announcements')render();
 }
 async function setAnnouncementRead(id,kind,read){
  if(!ME||!id)return false;
@@ -971,14 +977,14 @@ document.addEventListener('click',e=>{const pick=e.target.closest('[data-country
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-v],[data-a],[data-au],[data-pw-toggle]');if(!b)return;const d=b.dataset,id=d.id,a=S.appts.find(x=>x.id==id);
 if(ME?.role==='master'&&d.a&& !['theme','nperm','logout','cf-back','installapp','frzc','delc','frzu','delu','swc','brandedit','brandSave','brandCancel','addclinic','inviteadmin','dlapp','mka','apr','rej','licchk','licok','licbad','audit','ntest','ntsave','ntuse','ntschedule','nadd','ntcancel','ntdel','announcements','annrefresh','annopen','annread','annunread','annreadall','broadcast','rpk','export','import','reset','setmp','mode','subrefresh','subrequest','subapprove','subreject','subactivate','subchange','subrenew','subsuspend','save-rights'].includes(d.a)){V='master';cfViewStack=[];render();toast('This action belongs to a clinic workspace and is disabled for Master accounts.');return}
 if(b.hasAttribute('data-pw-toggle')){const inp=b.parentElement.querySelector('input');if(inp){inp.type=inp.type==='password'?'text':'password';b.innerHTML=IC(inp.type==='text'?'eye-off':'eye',17);b.setAttribute('aria-label',inp.type==='text'?'Hide password':'Show password')}return}if(d.au){e.preventDefault();if(d.au==='master'){MASTER_GATE=true;AU={s:'in'}}else{if(d.au==='in'&&MASTER_GATE){AU={s:'in'}}else AU={s:d.au}}D={};return render()}if(d.a=='theme'){thSet(document.documentElement.dataset.theme=='dark'?'light':'dark');render();return}
-if(d.a==='announcements'){V='announcements';cfViewStack=[];render();loadAnnouncements(true).then(()=>{if(ME)render()});return}
+if(d.a==='announcements'){await openAnnouncements();return}
 if(d.a==='annopen'){const kind=d.kind||'campaign';await setAnnouncementRead(id,kind,true);render();const x=kind==='campaign'?ANNOUNCEMENTS.find(y=>y.id===id):null;if(x&&typeof x.link==='string'&&x.link.startsWith('/')&&!x.link.startsWith('//'))location.href=x.link;return}
  if(d.a==='annread'||d.a==='annunread'){await setAnnouncementRead(id,d.kind||'campaign',d.a==='annread');render();return}
  if(d.a==='annreadall'){await markAnnouncementsRead();render();toast('All notifications marked as read.');return}
 if(d.a==='annrefresh'){loadAnnouncements(true).then(()=>render());return}
 if(d.a==='broadcast'){await sendMasterAnnouncement();return}
 const required=actionPermission(d.a);if(required&&!hasRight(required[0],required[1]))return toast('You do not have permission to '+required[1]+' in '+required[0]+'. Contact your clinic administrator.');
-if(d.v){if(ME?.role==='master'&&!['master','notify','announcements','user-rights'].includes(d.v)){V='master';cfViewStack=[];render();toast('This section is not available in Master console.');return}V=d.v;if(V!='inbox')sel=null;return render()}
+if(d.v){if(ME?.role==='master'&&!['master','notify','announcements','user-rights'].includes(d.v)){V='master';cfViewStack=[];render();toast('This section is not available in Master console.');return}if(d.v==='announcements'){await openAnnouncements();return}V=d.v;if(V!='inbox')sel=null;return render()}
 if(d.a==='subrefresh'){await loadSubData();return}if(d.a==='subrequest'){await submitSubscriptionRequest();return}if(d.a==='subapprove'){await runMasterSubscription('approve_request',null,id);return}if(d.a==='subreject'){await runMasterSubscription('reject_request',null,id);return}if(d.a==='subactivate'){await runMasterSubscription('activate',id,null);return}if(d.a==='subchange'){await runMasterSubscription('change',id,null);return}if(d.a==='subrenew'){await runMasterSubscription('renew',id,null);return}if(d.a==='subsuspend'){if(!confirm('Suspend this clinic subscription?'))return;await runMasterSubscription('suspend',id,null);return}
 switch(d.a){
 case'save-rights':await saveUserRights(id);return;case'cf-back':cfBack();return;
