@@ -12,7 +12,8 @@
 - https://shamsoft.pages.dev/contact — Project enquiries and contact details.
 
 ## Products
-- CLENQI — Clinic management SaaS: https://clenqi.pages.dev/\n- Restaurant POS & QR Ordering System — ShamSoft product in development; not yet announced as generally available.
+- CLENQI — Clinic management SaaS: https://clenqi.pages.dev/
+- Restaurant POS & QR Ordering System — ShamSoft product in development; not yet announced as generally available.
 
 ## Official profiles
 - GitHub: https://github.com/ShamSoft1690
