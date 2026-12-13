@@ -9,11 +9,19 @@
 - https://shamsoft.pages.dev/about — Company background and founder.
 - https://shamsoft.pages.dev/services — Software and digital services.
 - https://shamsoft.pages.dev/portfolio — Selected work and project descriptions.
+- https://shamsoft.pages.dev/products/ — Product and project detail directory.
 - https://shamsoft.pages.dev/contact — Project enquiries and contact details.
 
 ## Products
 - CLENQI — Clinic management SaaS: https://clenqi.pages.dev/
-- Restaurant POS & QR Ordering System — ShamSoft product in development; not yet announced as generally available.
+- Restaurant POS & QR Ordering System — ShamSoft product in development; not yet announced as generally available: https://shamsoft.pages.dev/products/restaurant-pos-qr-ordering/
+- CLENQI product overview: https://shamsoft.pages.dev/products/clenqi/
+- Garments Inventory Management ERP project overview: https://shamsoft.pages.dev/products/garments-inventory-erp/
+- NUMVID fashion e-commerce project overview: https://shamsoft.pages.dev/products/numvid/
+- NAVANUM Shopify store project overview: https://shamsoft.pages.dev/products/navanum/
+- The Wedding Chronicle project overview: https://shamsoft.pages.dev/products/wedding-chronicle/
+- MedVault app project overview: https://shamsoft.pages.dev/products/medvault/
+- ProductivityTracker app project overview: https://shamsoft.pages.dev/products/productivitytracker/
 
 ## Official profiles
 - GitHub: https://github.com/ShamSoft1690
