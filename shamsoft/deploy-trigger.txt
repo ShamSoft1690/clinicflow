@@ -1,2 +1,3 @@
-ShamSoft website deployment verification.
-Sitemap and crawler directives included.
+ShamSoft website deployment trigger.
+Company profile, leadership, portfolio and SEO metadata refresh.
+Updated: 2026-12-13
