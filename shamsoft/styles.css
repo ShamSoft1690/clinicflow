@@ -14,3 +14,6 @@
 
 /* Restaurant POS & QR ordering portfolio card */
 .restaurant-pos{background:linear-gradient(145deg,#315c58,#172e35);color:#e3f5ef}.restaurant-pos small{color:#b8d9cf}
+
+/* ShamSoft AI featured portfolio tile */
+.work-visual.ai-agent{background:radial-gradient(circle at 50% 42%,rgba(47,211,190,.28),transparent 45%),linear-gradient(145deg,#123e46,#0d1b2c);border:1px solid rgba(93,211,194,.28)}.work-visual.ai-agent span{color:#9ef1df;text-shadow:0 0 28px rgba(65,220,194,.42)}
