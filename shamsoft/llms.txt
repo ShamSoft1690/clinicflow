@@ -13,6 +13,9 @@
 - https://shamsoft.pages.dev/contact — Project enquiries and contact details.
 
 ## Products
+- ShamSoft AI — completed complete AI agent workspace for conversational assistance, research, reasoning, task management, approvals and content creation: https://shamsoft.pages.dev/products/shamsoft-ai/
+- Live ShamSoft AI application: https://shamsoft-ai-executive.pages.dev/
+- ShamSoft AI GitHub source: https://github.com/ShamSoft1690/ShamSoft1690/tree/ai-executive-v1/ai-executive
 - CLENQI — Clinic management SaaS: https://clenqi.pages.dev/
 - Restaurant POS & QR Ordering System — ShamSoft product in development; not yet announced as generally available: https://shamsoft.pages.dev/products/restaurant-pos-qr-ordering/
 - CLENQI product overview: https://shamsoft.pages.dev/products/clenqi/
